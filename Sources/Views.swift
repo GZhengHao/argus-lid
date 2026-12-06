@@ -7,20 +7,27 @@ private let mono = Font.system(.callout, design: .monospaced)
 
 struct RootView: View {
     @EnvironmentObject var c: Controller
-    @State private var showSettings = false
+    @EnvironmentObject var dm: DisplayManager
+    enum Page { case main, settings, display }
+    @State private var page: Page = .main
 
     var body: some View {
+        let go = { (p: Page) in withAnimation(.snappy) { page = p } }
         ZStack {
-            if showSettings {
-                SettingsView(back: { withAnimation(.snappy) { showSettings = false } })
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            } else {
-                MainView(openSettings: { withAnimation(.snappy) { showSettings = true } })
+            switch page {
+            case .main:
+                MainView(openSettings: { go(.settings) }, openDisplay: { go(.display) })
                     .transition(.move(edge: .leading).combined(with: .opacity))
+            case .settings:
+                SettingsView(back: { go(.main) })
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            case .display:
+                DisplayView(back: { go(.main) })
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         .frame(width: 320)
-        .onAppear { c.refresh() }
+        .onAppear { c.refresh(); dm.reload() }
     }
 }
 
@@ -29,6 +36,7 @@ struct RootView: View {
 struct MainView: View {
     @EnvironmentObject var c: Controller
     var openSettings: () -> Void
+    var openDisplay: () -> Void
 
     var body: some View {
         GlassEffectContainer(spacing: 10) {
@@ -38,7 +46,7 @@ struct MainView: View {
                 if c.needsRuleWarning { RuleBanner() }
                 UpdateBanner()
                 DurationPicker()
-                StatusRows()
+                StatusRows(openDisplay: openDisplay)
                 Footer(openSettings: openSettings)
             }
             .padding(14)
@@ -185,17 +193,42 @@ struct DurationPicker: View {
 
 struct StatusRows: View {
     @EnvironmentObject var c: Controller
+    @EnvironmentObject var dm: DisplayManager
+    var openDisplay: () -> Void
 
-    /// 只保留电量这一行（合盖行为已经写在顶部状态行里，不再重复）
+    /// 电量 + 显示器分辨率（合盖行为已经写在顶部状态行里，不再重复）
     var body: some View {
-        if let b = c.battery {
-            InfoRow(icon: batteryIcon(b), text: "电量 \(b.percent)%",
-                    detail: (b.onBattery ? "电池" : (b.charging ? "充电中" : "电源"))
-                          + (c.lowBatteryOff ? " · ≤\(c.lowBatteryThreshold)% 停止保持运行" : ""),
-                    warn: b.onBattery && c.lowBatteryOff && b.percent <= c.lowBatteryThreshold + 10)
+        VStack(spacing: 0) {
+            if let b = c.battery {
+                InfoRow(icon: batteryIcon(b), text: "电量 \(b.percent)%",
+                        detail: (b.onBattery ? "电池" : (b.charging ? "充电中" : "电源"))
+                              + (c.lowBatteryOff ? " · ≤\(c.lowBatteryThreshold)% 停止保持运行" : ""),
+                        warn: b.onBattery && c.lowBatteryOff && b.percent <= c.lowBatteryThreshold + 10)
+                    .padding(12)
+                Divider().opacity(0.5).padding(.horizontal, 12)
+            }
+            Button(action: openDisplay) {
+                HStack(spacing: 8) {
+                    Image(systemName: dm.displays.count > 1 ? "display.2" : "display")
+                        .frame(width: 18).foregroundStyle(.secondary)
+                    Text("分辨率").font(.callout)
+                    Spacer()
+                    Text(displaySummary).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                }
                 .padding(12)
-                .glassEffect(.regular, in: .rect(cornerRadius: 14))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("调整显示器分辨率")
         }
+        .glassEffect(.regular, in: .rect(cornerRadius: 14))
+    }
+
+    var displaySummary: String {
+        guard let d = dm.builtin, let cur = d.current else { return "—" }
+        let s = "\(cur.width)×\(cur.height)"
+        return dm.displays.count > 1 ? "\(s) · \(dm.displays.count) 块屏" : s
     }
 
     func batteryIcon(_ b: System.Battery) -> String {
@@ -344,6 +377,81 @@ struct SettingsView: View {
             .padding(14)
         }
         .onAppear { c.refreshSystemLock() }
+    }
+}
+
+// MARK: - 分辨率页
+
+struct DisplayView: View {
+    @EnvironmentObject var dm: DisplayManager
+    var back: () -> Void
+    private let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
+
+    var body: some View {
+        GlassEffectContainer(spacing: 10) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(.glass)
+                    Spacer()
+                    Text("分辨率").font(.headline)
+                    Spacer()
+                    Color.clear.frame(width: 32, height: 1)
+                }
+
+                if dm.displays.isEmpty {
+                    Banner(icon: "display.trianglebadge.exclamationmark", text: "没有检测到可调整的显示器")
+                }
+
+                ForEach(dm.displays) { d in
+                    Group_(d.name) {
+                        LazyVGrid(columns: cols, spacing: 6) {
+                            ForEach(d.options) { o in
+                                Chip(title: "\(o.width)×\(o.height)", selected: o.id == d.currentID, compact: true) {
+                                    if o.id != d.currentID { dm.apply(o, on: d.id) }
+                                }
+                                .help(help(o))
+                            }
+                        }
+                        HStack(spacing: 6) {
+                            Text(caption(d)).font(.caption).foregroundStyle(.secondary)
+                            Spacer()
+                            if let def = d.defaultOption {
+                                Button("恢复默认") { dm.apply(def, on: d.id) }
+                                    .buttonStyle(.glass).controlSize(.small)
+                                    .disabled(def.id == d.currentID)
+                            }
+                        }
+                    }
+                }
+
+                SwitchRow(title: "显示全部分辨率",
+                          caption: dm.showAll ? "包括非 HiDPI（文字会发虚）和其他宽高比的模式"
+                                              : "只列出和系统设置一致的清晰选项",
+                          isOn: $dm.showAll)
+                    .padding(12)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 14))
+
+                if let e = dm.lastError { Banner(icon: "exclamationmark.triangle", text: e) { dm.lastError = nil } }
+
+                Text("越大：字越小、能放下的内容越多；越小：字越大、看得更轻松。切换立即生效，并在重启后保持。")
+                    .font(.caption2).foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
+            .padding(14)
+        }
+    }
+
+    func caption(_ d: DisplayEntry) -> String {
+        guard let def = d.defaultOption else { return "" }
+        return "默认 \(def.width)×\(def.height)"
+    }
+
+    func help(_ o: ResolutionOption) -> String {
+        var s = "看起来像 \(o.width)×\(o.height)"
+        s += o.hiDPI ? "（HiDPI 清晰）" : "（非 HiDPI，可能发虚）"
+        if o.isDefault { s += " · 默认" }
+        return s
     }
 }
 

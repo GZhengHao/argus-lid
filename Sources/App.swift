@@ -7,10 +7,11 @@ import SwiftUI
 struct ArgusLidApp: App {
     @StateObject private var c = Controller()
     @StateObject private var updater = Updater()
+    @StateObject private var displays = DisplayManager()
 
     var body: some Scene {
         MenuBarExtra {
-            RootView().environmentObject(c).environmentObject(updater)
+            RootView().environmentObject(c).environmentObject(updater).environmentObject(displays)
         } label: {
             // 关闭：划掉的眼睛；开启但不保持运行：空心眼睛；保持运行：实心眼睛（+ 剩余时间）
             if !c.enabled {

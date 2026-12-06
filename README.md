@@ -46,6 +46,7 @@ ArgusLid was built to fix exactly that:
 | Stop keeping awake when the charger is unplugged (optional) | ✅ |
 | One-click toggle, no password after one-time setup | ✅ |
 | Restores normal sleep when you quit | ✅ |
+| Quick display resolution switcher (same clear HiDPI options as System Settings, per display) | ✅ |
 | One-click in-app updates | ✅ |
 | Native SwiftUI + Liquid Glass, ~300 KB, no dependencies, open source | ✅ |
 
@@ -140,6 +141,7 @@ ArgusLid 就是为了解决这个问题而做的：**合盖瞬间主动熄灭所
 - 开机自动启动
 - 设置一次免密后，切换不用再输密码
 - 退出时自动恢复正常睡眠
+- 快速切换分辨率：和系统设置一致的清晰（HiDPI）选项，多块显示器分别调，一键恢复默认
 - App 内一键更新
 - 原生 SwiftUI + Liquid Glass 界面，约 300 KB，无任何依赖，开源
 
