@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
 </p>
 
-<p align="center"><a href="#中文">中文说明</a></p>
+<p align="center"><a href="https://gzhenghao.github.io/argus-lid/"><b>Website</b></a> · <a href="https://gzhenghao.github.io/argus-lid/zh/"><b>中文官网</b></a> · <a href="#中文">中文说明</a></p>
 
 ---
 
@@ -122,6 +122,8 @@ MIT
 **ArgusLid** 是一个 macOS 菜单栏小工具：**合上 MacBook 盖子后，屏幕熄灭，系统继续运行**。用电池也行，不需要外接显示器、键盘或鼠标。
 
 下载、编译、渲染、备份、SSH、本地大模型、AI Agent、服务器……合盖后照常运行，屏幕全黑，不费电也不发热。
+
+官网：<https://gzhenghao.github.io/argus-lid/zh/>
 
 ### 为什么要做它
 
