@@ -48,7 +48,6 @@ struct MainView: View {
                 UpdateBanner()
                 DurationPicker()
                 ResolutionStrip(openDisplay: openDisplay)
-                StatusRows()
                 Footer(openSettings: openSettings)
             }
             .padding(14)
@@ -85,6 +84,8 @@ struct HeaderCard: View {
                 Circle().fill(c.enabled ? accent : Color.secondary.opacity(0.5)).frame(width: 6, height: 6)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 6)
+                if let b = c.battery { BatteryBadge(b: b) }
             }
 
             if let r = c.remaining {
@@ -153,10 +154,9 @@ struct DurationPicker: View {
                 }
                 .buttonStyle(.glass)
             }
-            hint.font(.caption2).foregroundStyle(.tertiary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .opacity(c.enabled ? 1 : 0.55)
+        .help(c.enabled ? "" : "打开上方开关后生效")
     }
 
     var title: String { "合盖后" }
@@ -167,19 +167,6 @@ struct DurationPicker: View {
         case Controller.none: return "moon.zzz.fill"
         case 0: return "infinity"
         default: return nil
-        }
-    }
-
-    /// 说明文字：图标用单色 SF Symbol，随文字颜色走，不用彩色 emoji
-    var hint: Text {
-        if !c.enabled { return Text("打开上方开关后生效") }
-        switch c.durationMinutes {
-        case Controller.none:
-            return Text("\(Image(systemName: "moon.zzz.fill")) 睡眠：合盖后熄屏/锁屏，系统照常睡眠")
-        case 0:
-            return Text("\(Image(systemName: "infinity")) 一直运行：合盖后熄屏/锁屏，程序不停")
-        default:
-            return Text("合盖后继续运行 \(durationLabel(c.durationMinutes))，到点自动睡眠。点选会从现在重新计时")
         }
     }
 
@@ -203,18 +190,18 @@ struct ResolutionStrip: View {
             let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: min(4, max(1, d.quick.count)))
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    SectionTitle(dm.displays.count > 1 ? "分辨率 · \(d.name)" : "分辨率")
+                    SectionTitle(dm.externals.isEmpty ? "屏幕" : "屏幕 · 内建")
                     Spacer()
                     Button(action: openDisplay) {
                         HStack(spacing: 3) {
-                            Text(dm.displays.count > 1 ? "全部显示器" : "更多")
+                            Text("更多")
                             Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
                         }
                         .font(.caption).foregroundStyle(.secondary)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help("所有显示器、全部分辨率、恢复默认")
+                    .help("每块显示器的分辨率与排列、全部分辨率、恢复默认")
                 }
                 LazyVGrid(columns: cols, spacing: 6) {
                     ForEach(d.quick) { o in
@@ -227,7 +214,7 @@ struct ResolutionStrip: View {
                 }
                 // 接了外接屏才出现：一排就能摆好位置
                 if dm.builtinID != nil, let ext = dm.externals.first {
-                    SectionTitle("排列 · \(ext.name)").padding(.top, 2)
+                    SectionTitle("外接 · \(ext.name)").padding(.top, 2)
                     ArrangementRow(ext: ext.id)
                 }
                 if let e = dm.lastError { Banner(icon: "exclamationmark.triangle", text: e) { dm.lastError = nil } }
@@ -236,23 +223,26 @@ struct ResolutionStrip: View {
     }
 }
 
-struct StatusRows: View {
+/// 电量徽标：放在顶部状态行右侧。接近低电量保护阈值时变红
+struct BatteryBadge: View {
     @EnvironmentObject var c: Controller
+    let b: System.Battery
 
-    /// 只保留电量这一行（合盖行为已经写在顶部状态行里，不再重复）
     var body: some View {
-        if let b = c.battery {
-            InfoRow(icon: batteryIcon(b), text: "电量 \(b.percent)%",
-                    detail: (b.onBattery ? "电池" : (b.charging ? "充电中" : "电源"))
-                          + (c.lowBatteryOff ? " · ≤\(c.lowBatteryThreshold)% 停止保持运行" : ""),
-                    warn: b.onBattery && c.lowBatteryOff && b.percent <= c.lowBatteryThreshold + 10)
-                .padding(12)
-                .glassEffect(.regular, in: .rect(cornerRadius: 14))
+        let warn = b.onBattery && c.lowBatteryOff && b.percent <= c.lowBatteryThreshold + 10
+        HStack(spacing: 3) {
+            Image(systemName: icon)
+            Text("\(b.percent)%").monospacedDigit()
         }
+        .font(.caption)
+        .foregroundStyle(warn ? Color.red : Color.secondary)
+        .fixedSize()
+        .help((b.onBattery ? "使用电池" : (b.charging ? "充电中" : "已接电源"))
+              + (c.lowBatteryOff ? " · 低于 \(c.lowBatteryThreshold)% 停止保持运行" : ""))
     }
 
-    func batteryIcon(_ b: System.Battery) -> String {
-        if !b.onBattery { return "powerplug" }
+    var icon: String {
+        if !b.onBattery { return b.charging ? "battery.100percent.bolt" : "powerplug" }
         switch b.percent {
         case ..<13: return "battery.0percent"
         case ..<38: return "battery.25percent"
@@ -278,7 +268,7 @@ struct Footer: View {
                 System.lockScreen()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { System.displaySleepNow() }
             } label: {
-                Label("锁屏并熄屏", systemImage: "moon.fill")
+                Label("熄屏", systemImage: "moon.fill")
             }
             .buttonStyle(.glass)
             .help("立即锁屏并熄灭所有屏幕，适合临时离开；程序继续运行")
@@ -413,7 +403,7 @@ struct DisplayView: View {
                 HStack {
                     Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(.glass)
                     Spacer()
-                    Text("分辨率").font(.headline)
+                    Text("显示器").font(.headline)
                     Spacer()
                     Color.clear.frame(width: 32, height: 1)
                 }
