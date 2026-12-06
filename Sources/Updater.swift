@@ -56,7 +56,7 @@ final class Updater: ObservableObject {
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard (resp as? HTTPURLResponse)?.statusCode == 200,
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let tag = json["tag_name"] as? String else { throw UpdateError("无法读取版本信息") }
+                  let tag = json["tag_name"] as? String else { throw UpdateError(L("无法读取版本信息", "Couldn't read version info")) }
             let v = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
             if Self.isNewer(v, than: currentVersion) {
                 latestVersion = v
@@ -66,7 +66,7 @@ final class Updater: ObservableObject {
                 state = userInitiated ? .upToDate : .idle
             }
         } catch {
-            state = userInitiated ? .failed("检查失败：\(error.localizedDescription)") : .idle
+            state = userInitiated ? .failed(L("检查失败：", "Check failed: ") + error.localizedDescription) : .idle
         }
     }
 
@@ -87,7 +87,7 @@ final class Updater: ObservableObject {
         let dest = Bundle.main.bundleURL
         let parent = dest.deletingLastPathComponent()
         guard FileManager.default.isWritableFile(atPath: parent.path) else {
-            state = .failed("没有权限写入 \(parent.path)，请用安装命令更新")
+            state = .failed(L("没有权限写入 \(parent.path)，请用安装命令更新", "No permission to write \(parent.path). Update with the install command"))
             return
         }
 
@@ -99,7 +99,7 @@ final class Updater: ObservableObject {
 
             let expected = String(decoding: sumData, as: UTF8.self).split(separator: " ").first.map(String.init) ?? ""
             let actual = SHA256.hash(data: try Data(contentsOf: zipURL)).map { String(format: "%02x", $0) }.joined()
-            guard !expected.isEmpty, expected.lowercased() == actual else { throw UpdateError("校验失败，已取消更新") }
+            guard !expected.isEmpty, expected.lowercased() == actual else { throw UpdateError(L("校验失败，已取消更新", "Checksum mismatch, update cancelled")) }
 
             state = .installing
             let work = FileManager.default.temporaryDirectory.appendingPathComponent("ArgusLid-update-\(UUID().uuidString)")
@@ -109,7 +109,7 @@ final class Updater: ObservableObject {
             guard unzip.status == 0,
                   let info = NSDictionary(contentsOf: newApp.appendingPathComponent("Contents/Info.plist")),
                   info["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier else {
-                throw UpdateError("安装包内容不对，已取消更新")
+                throw UpdateError(L("安装包内容不对，已取消更新", "Unexpected package contents, update cancelled"))
             }
 
             // 交给一个独立脚本：等本进程退出 → 替换 → 重新打开
@@ -132,7 +132,7 @@ final class Updater: ObservableObject {
             // 直接退出，不恢复睡眠设置：新版本启动后会读到当前状态继续工作
             NSApp.terminate(nil)
         } catch {
-            state = .failed((error as? UpdateError)?.message ?? "更新失败：\(error.localizedDescription)")
+            state = .failed((error as? UpdateError)?.message ?? (L("更新失败：", "Update failed: ") + error.localizedDescription))
         }
     }
 }

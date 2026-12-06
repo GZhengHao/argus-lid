@@ -192,7 +192,7 @@ final class Controller: ObservableObject {
 
     private func batteryAllowsKeepAwake() -> Bool {
         if lowBatteryOff, let b = battery, b.onBattery, b.percent <= lowBatteryThreshold {
-            notice = "电量 \(b.percent)%，低于保护阈值 \(lowBatteryThreshold)%，暂不保持运行，请先接电源"
+            notice = L("电量 \(b.percent)%，低于保护阈值 \(lowBatteryThreshold)%，暂不保持运行，请先接电源", "Battery at \(b.percent)%, below the \(lowBatteryThreshold)% guard. Plug in to keep running")
             return false
         }
         return true
@@ -228,12 +228,12 @@ final class Controller: ObservableObject {
             guard let self else { return }
             self.stopping = false
             guard ok else {
-                self.notice = "\(reason)，但未设置免密，无法自动恢复睡眠"
+                self.notice = reason + L("，但未设置免密，无法自动恢复睡眠", ", but password-free switching is off, so sleep couldn't be restored automatically")
                 return
             }
             self.clearTimer()
             self.durationMinutes = Self.none
-            self.notice = "\(reason)，已恢复合盖睡眠"
+            self.notice = reason + L("，已恢复合盖睡眠", ". Lid-close sleep restored")
             // 盖子已经合着：恢复睡眠设置不会自己触发睡眠，需要主动睡下去。
             // 接着外接屏时（系统原生的合盖模式）不强制睡眠，避免打断外接屏使用。
             if System.isLidClosed, !System.hasExternalDisplay {
@@ -281,7 +281,7 @@ final class Controller: ObservableObject {
 
     private func checkTimer() {
         guard keepingAwake, let e = endDate, Date() >= e else { return }
-        stopKeepAwake("保持时间已到")
+        stopKeepAwake(L("保持时间已到", "Time's up"))
     }
 
     /// 合盖处理（总开关开启即生效，与是否保持运行无关）。
@@ -315,8 +315,8 @@ final class Controller: ObservableObject {
         guard let b = battery else { return }
         defer { lastOnBattery = b.onBattery }
         guard keepingAwake, enabled else { return }
-        if offOnUnplug, b.onBattery, lastOnBattery == false { stopKeepAwake("已拔掉电源"); return }
-        if lowBatteryOff, b.onBattery, b.percent <= lowBatteryThreshold { stopKeepAwake("电量降到 \(b.percent)%") }
+        if offOnUnplug, b.onBattery, lastOnBattery == false { stopKeepAwake(L("已拔掉电源", "Charger unplugged")); return }
+        if lowBatteryOff, b.onBattery, b.percent <= lowBatteryThreshold { stopKeepAwake(L("电量降到 \(b.percent)%", "Battery dropped to \(b.percent)%")) }
     }
 
     // MARK: 设置
@@ -324,7 +324,7 @@ final class Controller: ObservableObject {
     func refreshSystemLock() { systemLockDescription = System.screenLockDescription }
 
     func setupRule() {
-        if System.installRule() { hasRule = true; notice = "免密已设置，以后切换无需密码" }
+        if System.installRule() { hasRule = true; notice = L("免密已设置，以后切换无需密码", "Password-free switching is on") }
         refresh()
     }
 
@@ -334,7 +334,7 @@ final class Controller: ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            notice = "开机启动设置失败：\(error.localizedDescription)"
+            notice = L("开机启动设置失败：", "Couldn't change Launch at Login: ") + error.localizedDescription
         }
         refresh()
     }
@@ -356,8 +356,8 @@ extension TimeInterval {
 }
 
 func durationLabel(_ minutes: Int) -> String {
-    if minutes == Controller.none { return "睡眠" }
-    if minutes == 0 { return "一直运行" }
-    if minutes < 60 { return "\(minutes) 分钟" }
-    return minutes % 60 == 0 ? "\(minutes / 60) 小时" : String(format: "%.1f 小时", Double(minutes) / 60)
+    if minutes == Controller.none { return L("睡眠", "Sleep") }
+    if minutes == 0 { return L("一直运行", "Always") }
+    if minutes < 60 { return L("\(minutes) 分钟", "\(minutes) min") }
+    return minutes % 60 == 0 ? L("\(minutes / 60) 小时", "\(minutes / 60) h") : String(format: L("%.1f 小时", "%.1f h"), Double(minutes) / 60)
 }

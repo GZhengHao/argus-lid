@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")"
 
-VERSION=1.9.1
+VERSION=2.0.0
 BUNDLE_ID=io.github.gzhenghao.ArgusLid
 APP=build/ArgusLid.app
 
@@ -13,7 +13,7 @@ rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/obj
 
 for ARCH in arm64 x86_64; do
-  swiftc -O -swift-version 5 -parse-as-library -target $ARCH-apple-macos26 \
+  swiftc -O -swift-version 5 -parse-as-library -target $ARCH-apple-macos14 \
     Sources/*.swift -o build/obj/ArgusLid-$ARCH
 done
 lipo -create build/obj/ArgusLid-arm64 build/obj/ArgusLid-x86_64 -output "$APP/Contents/MacOS/ArgusLid"
@@ -40,7 +40,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
-  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>LSUIElement</key><true/>
   <key>NSHumanReadableCopyright</key><string>MIT License</string>

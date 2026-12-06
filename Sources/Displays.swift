@@ -73,10 +73,10 @@ final class DisplayManager: ObservableObject {
     func apply(_ option: ResolutionOption, on display: CGDirectDisplayID) -> Bool {
         lastError = nil
         var config: CGDisplayConfigRef?
-        guard CGBeginDisplayConfiguration(&config) == .success else { lastError = "无法开始配置显示器"; return false }
+        guard CGBeginDisplayConfiguration(&config) == .success else { lastError = L("无法开始配置显示器", "Couldn't start display configuration"); return false }
         CGConfigureDisplayWithDisplayMode(config, display, option.mode, nil)
         let ok = CGCompleteDisplayConfiguration(config, .permanently) == .success
-        if !ok { lastError = "切换失败：该显示器不接受 \(option.width)×\(option.height)" }
+        if !ok { lastError = L("切换失败：该显示器不接受 \(option.width)×\(option.height)", "This display doesn't accept \(option.width)×\(option.height)") }
         reload()
         return ok
     }
@@ -136,6 +136,6 @@ final class DisplayManager: ObservableObject {
             ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id
         }
         if let n = screen?.localizedName, !n.isEmpty { return n }
-        return CGDisplayIsBuiltin(id) != 0 ? "内建显示器" : "外接显示器"
+        return CGDisplayIsBuiltin(id) != 0 ? L("内建显示器", "Built-in Display") : L("外接显示器", "External Display")
     }
 }

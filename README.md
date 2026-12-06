@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/GZhengHao/argus-lid?label=download" alt="Download"></a>
-  <img src="https://img.shields.io/badge/macOS-26%2B-black" alt="macOS 26+">
+  <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-green" alt="Universal">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
 </p>
@@ -107,7 +107,7 @@ Automatic actions (timer end, low battery, unplugged) **never** show a password 
 
 ## Requirements
 
-macOS 26 (Tahoe) or later, Apple Silicon or Intel.
+macOS 14 (Sonoma) or later, Apple Silicon or Intel. Liquid Glass UI on macOS 26; standard materials on 14 and 15. English and Chinese UI, following your system language.
 
 ## License
 
@@ -145,6 +145,7 @@ ArgusLid 就是为了解决这个问题而做的：**合盖瞬间主动熄灭所
 - 外接屏排列：左侧 / 上方 / 右侧 / 镜像、设主屏；按显示器记住，再插上自动恢复
 - 快速切换分辨率：和系统设置一致的清晰（HiDPI）选项，多块显示器分别调，一键恢复默认
 - App 内一键更新
+- 支持 macOS 14 及以上（macOS 26 上是 Liquid Glass 界面）；中英文界面跟随系统语言
 - 原生 SwiftUI + Liquid Glass 界面，约 300 KB，无任何依赖，开源
 
 ### 安装

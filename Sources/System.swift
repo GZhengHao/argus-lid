@@ -84,13 +84,13 @@ enum System {
     /// 系统「熄屏后多久需要密码」，如 "立即"、"5 分钟后"、"不锁定"
     static var screenLockDescription: String {
         let out = run("/usr/sbin/sysadminctl", ["-screenLock", "status"]).output
-        if out.contains("immediate") { return "熄屏后立即锁屏" }
-        if out.contains("is off") { return "熄屏后不锁屏" }
+        if out.contains("immediate") { return L("熄屏后立即锁屏", "locks immediately when the screen turns off") }
+        if out.contains("is off") { return L("熄屏后不锁屏", "doesn't lock when the screen turns off") }
         if let r = out.range(of: #"delay is (\d+) seconds"#, options: .regularExpression),
            let n = Int(out[r].filter(\.isNumber)) {
-            return n >= 60 ? "熄屏 \(n / 60) 分钟后锁屏" : "熄屏 \(n) 秒后锁屏"
+            return n >= 60 ? L("熄屏 \(n / 60) 分钟后锁屏", "locks \(n / 60) min after the screen turns off") : L("熄屏 \(n) 秒后锁屏", "locks \(n) s after the screen turns off")
         }
-        return "取决于「系统设置 → 锁定屏幕」"
+        return L("取决于「系统设置 → 锁定屏幕」", "set in System Settings → Lock Screen")
     }
 
     private static var onlineDisplays: [CGDirectDisplayID] {

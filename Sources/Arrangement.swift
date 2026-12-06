@@ -8,10 +8,10 @@ enum Placement: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .left: return "左侧"
-        case .above: return "上方"
-        case .right: return "右侧"
-        case .mirror: return "镜像"
+        case .left: return L("左侧", "Left")
+        case .above: return L("上方", "Above")
+        case .right: return L("右侧", "Right")
+        case .mirror: return L("镜像", "Mirror")
         }
     }
 }
@@ -65,7 +65,7 @@ extension DisplayManager {
         let extMain = externalIsMain ?? isMain(ext)
         lastError = nil
         var cfg: CGDisplayConfigRef?
-        guard CGBeginDisplayConfiguration(&cfg) == .success else { lastError = "无法开始配置显示器"; return false }
+        guard CGBeginDisplayConfiguration(&cfg) == .success else { lastError = L("无法开始配置显示器", "Couldn't start display configuration"); return false }
 
         if p == .mirror {
             // 外接屏（投影、电视）显示内建屏的内容
@@ -86,7 +86,7 @@ extension DisplayManager {
             }
         }
         let ok = CGCompleteDisplayConfiguration(cfg, .permanently) == .success
-        if ok { remember(ext, p, extMain) } else { lastError = "排列失败，请到系统设置里调整" }
+        if ok { remember(ext, p, extMain) } else { lastError = L("排列失败，请到系统设置里调整", "Arrangement failed. Try System Settings → Displays") }
         reload()
         return ok
     }

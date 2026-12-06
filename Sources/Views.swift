@@ -40,7 +40,7 @@ struct MainView: View {
     var openDisplay: () -> Void
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
+        GlassContainer(spacing: 10) {
             VStack(alignment: .leading, spacing: 14) {
                 HeaderCard()
                 if let n = c.notice { Banner(icon: "info.circle", text: n) { c.notice = nil } }
@@ -66,7 +66,7 @@ struct HeaderCard: View {
                     .foregroundStyle(c.enabled ? accent : .secondary)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 40, height: 40)
-                    .glassEffect(.regular.tint(c.enabled ? accent.opacity(0.25) : nil), in: .circle)
+                    .glassCard(in: Circle(), tint: c.enabled ? accent.opacity(0.25) : nil)
                     .shadow(color: c.enabled ? accent.opacity(0.5) : .clear, radius: 8)
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -98,7 +98,7 @@ struct HeaderCard: View {
                             .contentTransition(.numericText(countsDown: true))
                             .lineLimit(1)
                             .fixedSize()
-                        Text("后自动睡眠").font(.caption).foregroundStyle(.secondary)
+                        Text(L("后自动睡眠", "until sleep")).font(.caption).foregroundStyle(.secondary)
                         Spacer(minLength: 0)
                     }
                     // 第二行：进度条 + 延长
@@ -107,26 +107,26 @@ struct HeaderCard: View {
                         Button("+30m") { c.extend(by: 30) }
                         Button("+1h") { c.extend(by: 60) }
                     }
-                    .buttonStyle(.glass)
+                    .glassButton()
                     .controlSize(.small)
                     .font(.system(.caption, design: .monospaced))
                 }
             }
         }
         .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+        .glassCard(in: .rect(cornerRadius: 18))
         .animation(.snappy, value: c.enabled)
         .animation(.snappy, value: c.endDate)
     }
 
     var subtitle: String {
-        if !c.enabled { return "已关闭：合盖按系统默认行为" }
+        if !c.enabled { return L("已关闭：合盖按系统默认行为", "Off: closing the lid behaves as usual") }
         let ext = c.keepExternalOn && System.hasExternalDisplay
-        let lid = ext ? (c.lockOnLid ? "合盖锁屏，外接屏保持亮" : "合盖时外接屏保持亮")
-                      : (c.lockOnLid ? "合盖熄屏并锁屏" : "合盖熄屏")
-        if !c.keepingAwake { return "\(lid) · 系统正常睡眠" }
-        if let e = c.endDate { return "\(lid) · \(e.formatted(date: .omitted, time: .shortened)) 前保持运行" }
-        return "\(lid) · 程序一直运行"
+        let lid = ext ? (c.lockOnLid ? L("合盖锁屏，外接屏保持亮", "Lid closed: lock, external stays on") : L("合盖时外接屏保持亮", "Lid closed: external stays on"))
+                      : (c.lockOnLid ? L("合盖熄屏并锁屏", "Lid closed: screens off + lock") : L("合盖熄屏", "Lid closed: screens off"))
+        if !c.keepingAwake { return lid + L(" · 系统正常睡眠", " · Mac sleeps") }
+        if let e = c.endDate { return lid + L(" · \(e.formatted(date: .omitted, time: .shortened)) 前保持运行", " · runs until \(e.formatted(date: .omitted, time: .shortened))") }
+        return lid + L(" · 程序一直运行", " · keeps running")
     }
 }
 
@@ -142,7 +142,7 @@ struct DurationPicker: View {
                     Chip(title: shortLabel(m), symbol: symbol(m),
                          selected: c.durationMinutes == m) { c.selectDuration(m) }
                 }
-                Chip(title: "自定义", selected: c.isCustomDuration) { c.selectDuration(c.customMinutes) }
+                Chip(title: L("自定义", "Custom"), selected: c.isCustomDuration) { c.selectDuration(c.customMinutes) }
             }
             if c.isCustomDuration {
                 HStack {
@@ -152,14 +152,14 @@ struct DurationPicker: View {
                     Spacer()
                     Button { c.adjustCustom(by: 15) } label: { Image(systemName: "plus").frame(width: 16) }
                 }
-                .buttonStyle(.glass)
+                .glassButton()
             }
         }
         .opacity(c.enabled ? 1 : 0.55)
-        .help(c.enabled ? "" : "打开上方开关后生效")
+        .help(c.enabled ? "" : L("打开上方开关后生效", "Turn on the switch above first"))
     }
 
-    var title: String { "合盖后" }
+    var title: String { L("合盖后", "After closing the lid") }
 
     /// 「睡眠」和「一直运行」用图标，比文字更直观
     func symbol(_ m: Int) -> String? {
@@ -172,8 +172,8 @@ struct DurationPicker: View {
 
     func shortLabel(_ m: Int) -> String {
         switch m {
-        case Controller.none: return "睡眠"
-        case 0: return "一直运行"
+        case Controller.none: return L("睡眠", "Sleep")
+        case 0: return L("一直运行", "Always")
         case ..<60: return "\(m)m"
         default: return "\(m / 60)h"
         }
@@ -190,31 +190,31 @@ struct ResolutionStrip: View {
             let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: min(4, max(1, d.quick.count)))
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    SectionTitle(dm.externals.isEmpty ? "屏幕" : "屏幕 · 内建")
+                    SectionTitle(dm.externals.isEmpty ? L("屏幕", "Screen") : L("屏幕 · 内建", "Screen · Built-in"))
                     Spacer()
                     Button(action: openDisplay) {
                         HStack(spacing: 3) {
-                            Text("更多")
+                            Text(L("更多", "More"))
                             Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
                         }
                         .font(.caption).foregroundStyle(.secondary)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help("每块显示器的分辨率与排列、全部分辨率、恢复默认")
+                    .help(L("每块显示器的分辨率与排列、全部分辨率、恢复默认", "Resolution and arrangement for every display, all modes, restore default"))
                 }
                 LazyVGrid(columns: cols, spacing: 6) {
                     ForEach(d.quick) { o in
-                        Chip(title: "\(o.width)", subtitle: "×\(o.height)" + (o.isDefault ? " ·默认" : ""),
+                        Chip(title: "\(o.width)", subtitle: "×\(o.height)" + (o.isDefault ? L(" ·默认", " ·default") : ""),
                              selected: o.id == d.currentID, compact: true) {
                             if o.id != d.currentID { dm.apply(o, on: d.id) }
                         }
-                        .help("看起来像 \(o.width)×\(o.height)" + (o.isDefault ? "（默认）" : ""))
+                        .help(L("看起来像 ", "Looks like ") + "\(o.width)×\(o.height)" + (o.isDefault ? L("（默认）", " (default)") : ""))
                     }
                 }
                 // 接了外接屏才出现：一排就能摆好位置
                 if dm.builtinID != nil, let ext = dm.externals.first {
-                    SectionTitle("外接 · \(ext.name)").padding(.top, 2)
+                    SectionTitle(L("外接 · ", "External · ") + ext.name).padding(.top, 2)
                     ArrangementRow(ext: ext.id)
                 }
                 if let e = dm.lastError { Banner(icon: "exclamationmark.triangle", text: e) { dm.lastError = nil } }
@@ -237,8 +237,8 @@ struct BatteryBadge: View {
         .font(.caption)
         .foregroundStyle(warn ? Color.red : Color.secondary)
         .fixedSize()
-        .help((b.onBattery ? "使用电池" : (b.charging ? "充电中" : "已接电源"))
-              + (c.lowBatteryOff ? " · 低于 \(c.lowBatteryThreshold)% 停止保持运行" : ""))
+        .help((b.onBattery ? L("使用电池", "On battery") : (b.charging ? L("充电中", "Charging") : L("已接电源", "On power")))
+              + (c.lowBatteryOff ? L(" · 低于 \(c.lowBatteryThreshold)% 停止保持运行", " · stops keeping awake below \(c.lowBatteryThreshold)%") : ""))
     }
 
     var icon: String {
@@ -260,23 +260,23 @@ struct Footer: View {
     var body: some View {
         HStack(spacing: 8) {
             Button { System.lockScreen() } label: {
-                Label("锁屏", systemImage: "lock.fill")
+                Label(L("锁屏", "Lock"), systemImage: "lock.fill")
             }
-            .buttonStyle(.glass)
-            .help("立即锁屏，屏幕保持亮着显示登录界面；程序继续运行")
+            .glassButton()
+            .help(L("立即锁屏，屏幕保持亮着显示登录界面；程序继续运行", "Lock now. The screen stays on at the login window; apps keep running"))
             Button {
                 System.lockScreen()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { System.displaySleepNow() }
             } label: {
-                Label("熄屏", systemImage: "moon.fill")
+                Label(L("熄屏", "Screen Off"), systemImage: "moon.fill")
             }
-            .buttonStyle(.glass)
-            .help("立即锁屏并熄灭所有屏幕，适合临时离开；程序继续运行")
+            .glassButton()
+            .help(L("立即锁屏并熄灭所有屏幕，适合临时离开；程序继续运行", "Lock and turn off all screens; apps keep running"))
             Spacer()
             Button(action: openSettings) { Image(systemName: "gearshape") }
-                .buttonStyle(.glass).help("设置")
+                .glassButton().help(L("设置", "Settings"))
             Button { c.quit() } label: { Image(systemName: "power") }
-                .buttonStyle(.glass).help("退出 ArgusLid（恢复正常睡眠）")
+                .glassButton().help(L("退出 ArgusLid（恢复正常睡眠）", "Quit ArgusLid (restores normal sleep)"))
         }
     }
 }
@@ -290,41 +290,41 @@ struct SettingsView: View {
 
     var updateStatus: String {
         switch updater.state {
-        case .upToDate: return "· 已是最新"
+        case .upToDate: return L("· 已是最新", "· up to date")
         case .failed(let m): return "· \(m)"
-        default: return updater.latestVersion.map { "· 新版本 \($0) 可用" } ?? ""
+        default: return updater.latestVersion.map { L("· 新版本 \($0) 可用", "· \($0) available") } ?? ""
         }
     }
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
+        GlassContainer(spacing: 10) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(.glass)
+                    Button(action: back) { Image(systemName: "chevron.left") }.glassButton()
                     Spacer()
-                    Text("设置").font(.headline)
+                    Text(L("设置", "Settings")).font(.headline)
                     Spacer()
                     Color.clear.frame(width: 32, height: 1)
                 }
 
-                Group_("合盖时") {
-                    SwitchRow(title: "立即锁屏",
-                              caption: c.lockOnLid ? "合盖瞬间锁定，接着外接屏时也会锁。不影响程序运行"
-                                                   : "按系统设置锁屏：\(c.systemLockDescription)",
+                Group_(L("合盖时", "When the lid closes")) {
+                    SwitchRow(title: L("立即锁屏", "Lock immediately"),
+                              caption: c.lockOnLid ? L("合盖瞬间锁定，接着外接屏时也会锁。不影响程序运行", "Locks the moment the lid closes, even with an external display. Apps keep running")
+                                                   : L("按系统设置锁屏：", "Follows macOS: ") + c.systemLockDescription,
                               isOn: $c.lockOnLid)
                     Divider().opacity(0.5)
-                    SwitchRow(title: "外接显示器保持亮屏",
-                              caption: c.keepExternalOn ? "接着外接屏时不熄屏，可以合盖当台式机用"
-                                                        : "合盖后熄灭所有屏幕，包括外接显示器",
+                    SwitchRow(title: L("外接显示器保持亮屏", "Keep external display on"),
+                              caption: c.keepExternalOn ? L("接着外接屏时不熄屏，可以合盖当台式机用", "Use the Mac closed, like a desktop, with an external display")
+                                                        : L("合盖后熄灭所有屏幕，包括外接显示器", "Turn off every screen when the lid closes, external ones too"),
                               isOn: $c.keepExternalOn)
                 }
 
-                Group_("保持运行时") {
+                Group_(L("保持运行时", "While keeping awake")) {
                     // 免密是定时、电池保护能自动生效的前提，放在最前
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
-                                Text("免密切换")
+                                Text(L("免密切换", "Password-free switching"))
                                 if c.hasRule {
                                     Text("READY").font(.system(size: 9, weight: .bold, design: .monospaced))
                                         .foregroundStyle(accent)
@@ -332,21 +332,21 @@ struct SettingsView: View {
                                         .overlay(Capsule().strokeBorder(accent.opacity(0.6)))
                                 }
                             }
-                            Text(c.hasRule ? "切换不弹密码；定时和下面的保护可自动生效"
-                                           : "建议开启：否则每次切换都要输密码，定时和下面的保护也无法自动生效")
+                            Text(c.hasRule ? L("切换不弹密码；定时和下面的保护可自动生效", "No password prompts; timers and the guards below work automatically")
+                                           : L("建议开启：否则每次切换都要输密码，定时和下面的保护也无法自动生效", "Recommended. Without it every switch asks for a password, and timers and guards can't act on their own"))
                                 .font(.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 10)
                         if c.hasRule {
-                            Button("移除") { c.removeRule() }.buttonStyle(.glass).controlSize(.small)
+                            Button(L("移除", "Remove")) { c.removeRule() }.glassButton().controlSize(.small)
                         } else {
-                            Button("开启") { c.setupRule() }
-                                .buttonStyle(.glassProminent).tint(accent).controlSize(.small)
+                            Button(L("开启", "Turn On")) { c.setupRule() }
+                                .glassProminentButton().tint(accent).controlSize(.small)
                         }
                     }
                     Divider().opacity(0.5)
-                    SwitchRow(title: "低电量时停止", caption: "电量低于阈值时自动睡眠，防止把电耗光", isOn: $c.lowBatteryOff)
+                    SwitchRow(title: L("低电量时停止", "Stop on low battery"), caption: L("电量低于阈值时自动睡眠，防止把电耗光", "Sleep when the battery drops below the threshold"), isOn: $c.lowBatteryOff)
                     if c.lowBatteryOff {
                         HStack(spacing: 6) {
                             ForEach([10, 20, 30, 50], id: \.self) { v in
@@ -357,27 +357,27 @@ struct SettingsView: View {
                         }
                     }
                     Divider().opacity(0.5)
-                    SwitchRow(title: "拔掉电源时停止", caption: "只在插电时合盖工作", isOn: $c.offOnUnplug)
+                    SwitchRow(title: L("拔掉电源时停止", "Stop when unplugged"), caption: L("只在插电时合盖工作", "Only keep running with the lid closed on power"), isOn: $c.offOnUnplug)
                 }
 
-                Group_("通用") {
-                    SwitchRow(title: "开机自动启动", caption: nil,
+                Group_(L("通用", "General")) {
+                    SwitchRow(title: L("开机自动启动", "Launch at login"), caption: nil,
                               isOn: Binding(get: { c.launchAtLogin }, set: { c.setLaunchAtLogin($0) }))
                     Divider().opacity(0.5)
-                    SwitchRow(title: "自动检查更新", caption: nil, isOn: $updater.autoCheck)
+                    SwitchRow(title: L("自动检查更新", "Check for updates automatically"), caption: nil, isOn: $updater.autoCheck)
                     HStack {
-                        Text("版本 \(updater.currentVersion)").font(.system(.caption, design: .monospaced))
+                        Text(L("版本 ", "Version ") + updater.currentVersion).font(.system(.caption, design: .monospaced))
                             .foregroundStyle(.secondary)
                         Text(updateStatus).font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button(updater.state == .checking ? "检查中…" : "检查更新") {
+                        Button(updater.state == .checking ? L("检查中…", "Checking…") : L("检查更新", "Check Now")) {
                             Task { await updater.check(userInitiated: true) }
                         }
-                        .buttonStyle(.glass).controlSize(.small).disabled(updater.isBusy)
+                        .glassButton().controlSize(.small).disabled(updater.isBusy)
                     }
                 }
 
-                Text("以上设置在 ArgusLid 开启时生效；关闭时合盖完全按系统默认处理。")
+                Text(L("以上设置在 ArgusLid 开启时生效；关闭时合盖完全按系统默认处理。", "These settings apply while ArgusLid is on. When it's off, closing the lid behaves as usual."))
                     .font(.caption2).foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
@@ -398,18 +398,18 @@ struct DisplayView: View {
     private let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
+        GlassContainer(spacing: 10) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(.glass)
+                    Button(action: back) { Image(systemName: "chevron.left") }.glassButton()
                     Spacer()
-                    Text("显示器").font(.headline)
+                    Text(L("显示器", "Displays")).font(.headline)
                     Spacer()
                     Color.clear.frame(width: 32, height: 1)
                 }
 
                 if dm.displays.isEmpty {
-                    Banner(icon: "display.trianglebadge.exclamationmark", text: "没有检测到可调整的显示器")
+                    Banner(icon: "display.trianglebadge.exclamationmark", text: L("没有检测到可调整的显示器", "No adjustable display found"))
                 }
 
                 ForEach(dm.displays) { d in
@@ -426,29 +426,29 @@ struct DisplayView: View {
                             Text(caption(d)).font(.caption).foregroundStyle(.secondary)
                             Spacer()
                             if let def = d.defaultOption {
-                                Button("恢复默认") { dm.apply(def, on: d.id) }
-                                    .buttonStyle(.glass).controlSize(.small)
+                                Button(L("恢复默认", "Default")) { dm.apply(def, on: d.id) }
+                                    .glassButton().controlSize(.small)
                                     .disabled(def.id == d.currentID)
                             }
                         }
                         if !d.isBuiltin && dm.builtinID != nil {
                             Divider().opacity(0.5)
-                            Text("相对内建屏的位置").font(.caption).foregroundStyle(.secondary)
+                            Text(L("相对内建屏的位置", "Position relative to the built-in display")).font(.caption).foregroundStyle(.secondary)
                             ArrangementRow(ext: d.id)
                         }
                     }
                 }
 
-                SwitchRow(title: "显示全部分辨率",
-                          caption: dm.showAll ? "包括非 HiDPI（文字会发虚）和其他宽高比的模式"
-                                              : "只列出和系统设置一致的清晰选项",
+                SwitchRow(title: L("显示全部分辨率", "Show all resolutions"),
+                          caption: dm.showAll ? L("包括非 HiDPI（文字会发虚）和其他宽高比的模式", "Includes non-HiDPI (blurry text) and other aspect ratios")
+                                              : L("只列出和系统设置一致的清晰选项", "Only the sharp options System Settings shows"),
                           isOn: $dm.showAll)
                     .padding(12)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 14))
+                    .glassCard(in: .rect(cornerRadius: 14))
 
                 if let e = dm.lastError { Banner(icon: "exclamationmark.triangle", text: e) { dm.lastError = nil } }
 
-                Text("越大：字越小、能放下的内容越多；越小：字越大、看得更轻松。切换立即生效，并在重启后保持。")
+                Text(L("越大：字越小、能放下的内容越多；越小：字越大、看得更轻松。切换立即生效，并在重启后保持。", "Larger fits more on screen with smaller text; smaller makes text bigger. Changes apply instantly and persist after restart."))
                     .font(.caption2).foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
@@ -459,13 +459,13 @@ struct DisplayView: View {
 
     func caption(_ d: DisplayEntry) -> String {
         guard let def = d.defaultOption else { return "" }
-        return "默认 \(def.width)×\(def.height)"
+        return L("默认 ", "Default ") + "\(def.width)×\(def.height)"
     }
 
     func help(_ o: ResolutionOption) -> String {
-        var s = "看起来像 \(o.width)×\(o.height)"
-        s += o.hiDPI ? "（HiDPI 清晰）" : "（非 HiDPI，可能发虚）"
-        if o.isDefault { s += " · 默认" }
+        var s = L("看起来像 ", "Looks like ") + "\(o.width)×\(o.height)"
+        s += o.hiDPI ? L("（HiDPI 清晰）", " (HiDPI, sharp)") : L("（非 HiDPI，可能发虚）", " (non-HiDPI, may look blurry)")
+        if o.isDefault { s += L(" · 默认", " · default") }
         return s
     }
 }
@@ -484,15 +484,15 @@ struct ArrangementRow: View {
                 Chip(title: p.title, selected: current == p, compact: true) {
                     if current != p { dm.arrange(ext, p) }
                 }
-                .help(p == .mirror ? "外接屏显示和内建屏一样的内容，适合投影、演示"
-                                   : "外接屏放在内建屏的\(p.title)")
+                .help(p == .mirror ? L("外接屏显示和内建屏一样的内容，适合投影、演示", "Show the same picture on both, for projectors and presenting")
+                                   : L("外接屏放在内建屏的\(p.title)", "Place the external display: \(p.title)"))
             }
-            Chip(title: "主屏", selected: main && current != .mirror, compact: true) {
+            Chip(title: L("主屏", "Main"), selected: main && current != .mirror, compact: true) {
                 dm.setMain(ext, !main)
             }
             .disabled(current == .mirror)
             .opacity(current == .mirror ? 0.4 : 1)
-            .help(main ? "菜单栏和程序坞在外接屏上；点一下移回内建屏" : "把菜单栏和程序坞移到外接屏")
+            .help(main ? L("菜单栏和程序坞在外接屏上；点一下移回内建屏", "Menu bar and Dock are on this display; click to move them back") : L("把菜单栏和程序坞移到外接屏", "Move the menu bar and Dock to this display"))
         }
     }
 }
@@ -528,7 +528,7 @@ struct GeekSwitch: View {
         .buttonStyle(.plain)
         .animation(.spring(response: 0.28, dampingFraction: 0.72), value: isOn)
         .accessibilityAddTraits(.isToggle)
-        .accessibilityValue(isOn ? "开" : "关")
+        .accessibilityValue(isOn ? L("开", "On") : L("关", "Off"))
     }
 }
 
@@ -565,7 +565,7 @@ struct Group_<Content: View>: View {
             VStack(alignment: .leading, spacing: 10) { content }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .glassEffect(.regular, in: .rect(cornerRadius: 14))
+                .glassCard(in: .rect(cornerRadius: 14))
         }
     }
 }
@@ -628,7 +628,7 @@ struct Chip: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(accent.opacity(selected ? 0.16 : 0))
         )
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 10))
+        .glassCard(in: .rect(cornerRadius: 10), interactive: true)
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(accent.opacity(selected ? 0.7 : 0), lineWidth: 1)
@@ -662,7 +662,7 @@ struct Banner: View {
             }
         }
         .padding(10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 12))
+        .glassCard(in: .rect(cornerRadius: 12))
     }
 }
 
@@ -671,13 +671,13 @@ struct RuleBanner: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "key").foregroundStyle(.yellow)
-            Text("设置免密后，定时和电池保护才能自动恢复睡眠").font(.caption)
+            Text(L("设置免密后，定时和电池保护才能自动恢复睡眠", "Turn on password-free switching so timers and battery guards can restore sleep")).font(.caption)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button("设置") { c.setupRule() }.buttonStyle(.glass).controlSize(.small)
+            Button(L("设置", "Set Up")) { c.setupRule() }.glassButton().controlSize(.small)
         }
         .padding(10)
-        .glassEffect(.regular.tint(.yellow.opacity(0.12)), in: .rect(cornerRadius: 12))
+        .glassCard(in: .rect(cornerRadius: 12), tint: .yellow.opacity(0.12))
     }
 }
 
@@ -689,26 +689,26 @@ struct UpdateBanner: View {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.down.circle").foregroundStyle(accent)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("新版本 \(v) 可用").font(.caption.weight(.semibold))
+                    Text(L("新版本 \(v) 可用", "Version \(v) available")).font(.caption.weight(.semibold))
                     Text(detail).font(.caption2).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Button(updater.isBusy ? "更新中…" : "更新") { Task { await updater.installLatest() } }
-                    .buttonStyle(.glassProminent).tint(accent).controlSize(.small)
+                Button(updater.isBusy ? L("更新中…", "Updating…") : L("更新", "Update")) { Task { await updater.installLatest() } }
+                    .glassProminentButton().tint(accent).controlSize(.small)
                     .disabled(updater.isBusy)
             }
             .padding(10)
-            .glassEffect(.regular.tint(accent.opacity(0.10)), in: .rect(cornerRadius: 12))
+            .glassCard(in: .rect(cornerRadius: 12), tint: accent.opacity(0.10))
         }
     }
 
     var detail: String {
         switch updater.state {
-        case .downloading: return "正在下载…"
-        case .installing: return "正在安装，马上重新打开"
+        case .downloading: return L("正在下载…", "Downloading…")
+        case .installing: return L("正在安装，马上重新打开", "Installing, reopening shortly")
         case .failed(let m): return m
-        default: return "当前 \(updater.currentVersion)，更新后自动重启，合盖状态不受影响"
+        default: return L("当前 \(updater.currentVersion)，更新后自动重启，合盖状态不受影响", "Current \(updater.currentVersion). Relaunches after updating; lid state is kept")
         }
     }
 }
