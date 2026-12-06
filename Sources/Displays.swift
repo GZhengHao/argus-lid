@@ -36,6 +36,7 @@ final class DisplayManager: ObservableObject {
     @Published var lastError: String?
 
     private var observer: NSObjectProtocol?
+    private var knownExternals: Set<CGDirectDisplayID>?
 
     init() {
         showAll = UserDefaults.standard.bool(forKey: "showAllResolutions")
@@ -51,8 +52,21 @@ final class DisplayManager: ObservableObject {
     func reload() {
         var ids = [CGDirectDisplayID](repeating: 0, count: 16)
         var n: UInt32 = 0
-        guard CGGetActiveDisplayList(16, &ids, &n) == .success else { displays = []; return }
+        // 用 online 列表：镜像时被镜像的屏也要列出来
+        guard CGGetOnlineDisplayList(16, &ids, &n) == .success else { displays = []; return }
         displays = ids.prefix(Int(n)).compactMap(entry).sorted { $0.isBuiltin && !$1.isBuiltin }
+
+        // 检测新接上的外接屏（启动时已连着的不算），稍等系统自己排好后再恢复记住的排列
+        let now = Set(displays.filter { !$0.isBuiltin }.map(\.id))
+        if let known = knownExternals {
+            let added = Array(now.subtracting(known))
+            if !added.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                    self?.restoreLayouts(for: added.filter { CGDisplayIsOnline($0) != 0 })
+                }
+            }
+        }
+        knownExternals = now
     }
 
     @discardableResult

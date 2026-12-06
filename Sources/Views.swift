@@ -225,6 +225,11 @@ struct ResolutionStrip: View {
                         .help("看起来像 \(o.width)×\(o.height)" + (o.isDefault ? "（默认）" : ""))
                     }
                 }
+                // 接了外接屏才出现：一排就能摆好位置
+                if dm.builtinID != nil, let ext = dm.externals.first {
+                    SectionTitle("排列 · \(ext.name)").padding(.top, 2)
+                    ArrangementRow(ext: ext.id)
+                }
                 if let e = dm.lastError { Banner(icon: "exclamationmark.triangle", text: e) { dm.lastError = nil } }
             }
         }
@@ -436,6 +441,11 @@ struct DisplayView: View {
                                     .disabled(def.id == d.currentID)
                             }
                         }
+                        if !d.isBuiltin && dm.builtinID != nil {
+                            Divider().opacity(0.5)
+                            Text("相对内建屏的位置").font(.caption).foregroundStyle(.secondary)
+                            ArrangementRow(ext: d.id)
+                        }
                     }
                 }
 
@@ -467,6 +477,33 @@ struct DisplayView: View {
         s += o.hiDPI ? "（HiDPI 清晰）" : "（非 HiDPI，可能发虚）"
         if o.isDefault { s += " · 默认" }
         return s
+    }
+}
+
+/// 外接屏排列：左侧 / 上方 / 右侧 / 镜像 + 主屏。在这里排过的位置会被记住，下次插上自动恢复。
+struct ArrangementRow: View {
+    @EnvironmentObject var dm: DisplayManager
+    let ext: CGDirectDisplayID
+    private let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
+
+    var body: some View {
+        let current = dm.placement(of: ext)
+        let main = dm.isMain(ext)
+        LazyVGrid(columns: cols, spacing: 6) {
+            ForEach(Placement.allCases) { p in
+                Chip(title: p.title, selected: current == p, compact: true) {
+                    if current != p { dm.arrange(ext, p) }
+                }
+                .help(p == .mirror ? "外接屏显示和内建屏一样的内容，适合投影、演示"
+                                   : "外接屏放在内建屏的\(p.title)")
+            }
+            Chip(title: "主屏", selected: main && current != .mirror, compact: true) {
+                dm.setMain(ext, !main)
+            }
+            .disabled(current == .mirror)
+            .opacity(current == .mirror ? 0.4 : 1)
+            .help(main ? "菜单栏和程序坞在外接屏上；点一下移回内建屏" : "把菜单栏和程序坞移到外接屏")
+        }
     }
 }
 
