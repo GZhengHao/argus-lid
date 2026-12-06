@@ -93,7 +93,7 @@ cd argus-lid
 | Detect the lid | IOKit clamshell-state notifications on `IOPMrootDomain` (instant), with a 2 s poll as fallback |
 | Turn screens off | `pmset displaysleepnow` on lid close; repeated every 10 s if a display wakes while the lid stays shut |
 | Battery / charger | `IOPowerSources` |
-| No password prompts | Optional sudoers rule in `/etc/sudoers.d/argus` that allows **only** `pmset -a disablesleep 0` and `pmset -a disablesleep 1`, validated with `visudo` before install. You can remove it from Settings at any time. |
+| No password prompts | Optional sudoers rule in `/etc/sudoers.d/arguslid` that allows **only** `pmset -a disablesleep 0` and `pmset -a disablesleep 1`, validated with `visudo` before install. You can remove it from Settings at any time. |
 
 Automatic actions (timer end, low battery, unplugged) **never** show a password dialog. If nobody is there to type a password, a blocking dialog would hang. Without the passwordless rule, ArgusLid tells you it couldn't switch itself off instead.
 
