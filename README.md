@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://gzhenghao.github.io/argus-lid/"><img src="https://img.shields.io/badge/website-gzhenghao.github.io%2Fargus--lid-30d158" alt="Website"></a>
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/GZhengHao/argus-lid?label=download" alt="Download"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-green" alt="Universal">
@@ -23,6 +24,10 @@
 ArgusLid is a tiny macOS menu bar app that keeps your MacBook **running with the lid closed**, on battery, with **no external display, keyboard or mouse needed**. And unlike most keep-awake tools, it makes sure the **screen actually turns off** when you close the lid.
 
 Downloads, builds, renders, backups, SSH sessions, local LLMs, AI agents and servers keep going while the lid is shut. The display stays dark and cool.
+
+It also helps on the move: one-tap display resolution and external-monitor arrangement right from the menu bar.
+
+**Website:** <https://gzhenghao.github.io/argus-lid/>
 
 > **Why the name?** In Greek myth, Argus Panoptes was the hundred-eyed giant who never fully slept: he closed only some of his eyes and the rest kept watch. **ArgusLid**: the lid is closed, but your Mac is still awake.
 
@@ -109,6 +114,16 @@ Automatic actions (timer end, low battery, unplugged) **never** show a password 
 
 macOS 14 (Sonoma) or later, Apple Silicon or Intel. Liquid Glass UI on macOS 26; standard materials on 14 and 15. English and Chinese UI, following your system language.
 
+## Links
+
+| | |
+|---|---|
+| Website (English) | <https://gzhenghao.github.io/argus-lid/> |
+| 中文官网 | <https://gzhenghao.github.io/argus-lid/zh/> |
+| Download (latest release) | <https://github.com/GZhengHao/argus-lid/releases/latest> |
+| One-line installer | [`install.sh`](install.sh) |
+| Bug reports & feature requests | <https://github.com/GZhengHao/argus-lid/issues> |
+
 ## License
 
 MIT
@@ -175,6 +190,16 @@ curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh
 
 - **不要把合着盖、还在运行的 MacBook 放进包里**，没有散热会发烫。建议开启电池保护和定时。
 - 如果 App 被强制结束，可以手动恢复正常睡眠：`sudo pmset -a disablesleep 0`
+
+### 相关链接
+
+| | |
+|---|---|
+| 中文官网 | <https://gzhenghao.github.io/argus-lid/zh/> |
+| English website | <https://gzhenghao.github.io/argus-lid/> |
+| 下载最新版 | <https://github.com/GZhengHao/argus-lid/releases/latest> |
+| 一行命令安装脚本 | [`install.sh`](install.sh) |
+| 反馈问题、提建议 | <https://github.com/GZhengHao/argus-lid/issues> |
 
 ### 名字由来
 
