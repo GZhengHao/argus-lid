@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="{{HTML_LANG}}">
+<head>
+{{HEAD}}
+<style>
+:root{
+  --bg:#07090a; --bg2:#0d1112; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+  --text:#e8ecea; --muted:#9aa5a0; --faint:#5f6b66; --green:#30d158; --green-dim:rgba(48,209,88,.14);
+  --radius:18px; --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[data-lang=en] .zh, html[data-lang=zh] .en{display:none!important}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+code,.mono{font-family:var(--mono)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(7,9,10,.72);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+.brand img{width:28px;height:28px}
+nav .sp{flex:1}
+nav a.link{color:var(--muted);font-size:14px}
+nav a.link:hover{color:var(--text)}
+.lang{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:4px 12px;font:13px var(--mono);cursor:pointer}
+.lang:hover{color:var(--text);border-color:var(--faint)}
+
+/* hero */
+.hero{position:relative;padding:88px 0 72px}
+.hero:before{content:"";position:absolute;inset:-200px 0 auto;height:700px;background:radial-gradient(600px 380px at 70% 40%,rgba(48,209,88,.13),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;position:relative}
+.tag{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--green);border:1px solid rgba(48,209,88,.35);border-radius:99px;padding:4px 12px;margin-bottom:22px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+h1{font-size:clamp(36px,5.4vw,60px);line-height:1.08;letter-spacing:-.035em;font-weight:750}
+h1 .g{color:var(--green)}
+.lead{margin-top:20px;font-size:19px;color:var(--muted);max-width:34em}
+.cmd{margin-top:32px;display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px;max-width:560px}
+.cmd code{flex:1;min-width:0;font-size:13px;color:#cfe;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.cmd code::-webkit-scrollbar{display:none}
+.cmd code b{color:var(--green);font-weight:400}
+.copy{flex:none;border:0;border-radius:10px;background:var(--green);color:#03140a;font-weight:650;font-size:13px;padding:9px 14px;cursor:pointer}
+.copy.ok{background:#1f7a3a;color:#fff}
+.ctas{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:550;background:var(--card)}
+.btn:hover{border-color:var(--faint)}
+.meta{font-size:13px;color:var(--faint);margin-left:4px}
+
+/* panel mock */
+.mock{position:relative;justify-self:center;width:100%;max-width:340px}
+.panel{border-radius:22px;padding:14px;background:linear-gradient(180deg,rgba(40,46,44,.75),rgba(22,26,25,.82));border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(20px)}
+.p-card{border-radius:16px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.p-row{display:flex;align-items:center;gap:12px}
+.p-eye{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(48,209,88,.18);box-shadow:0 0 22px rgba(48,209,88,.35)}
+.p-name{font-weight:650;font-size:15px}
+.p-on{font:700 10px var(--mono);color:var(--green)}
+.p-sw{margin-left:auto;width:54px;height:30px;border-radius:99px;background:linear-gradient(var(--green),#28b04b);box-shadow:0 0 14px rgba(48,209,88,.5);position:relative}
+.p-sw:after{content:"";position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.p-status{margin-top:12px;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.p-status i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.p-status span:last-child{margin-left:auto;font-family:var(--mono)}
+.p-clock{margin-top:12px;font:500 26px var(--mono);color:var(--green)}
+.p-clock small{font:11px -apple-system,sans-serif;color:var(--muted);margin-left:8px}
+.p-bar{margin-top:8px;height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.p-bar div{height:100%;width:62%;background:var(--green);box-shadow:0 0 8px var(--green);animation:drain 18s linear infinite}
+@keyframes drain{from{width:62%}to{width:40%}}
+.p-title{margin:14px 4px 7px;font-size:11px;font-weight:600;color:var(--muted);display:flex}
+.p-title span{margin-left:auto;font-weight:500}
+.p-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.p-chip{height:34px;border-radius:10px;display:grid;place-items:center;font:12px var(--mono);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06)}
+.p-chip.sel{color:var(--green);border-color:rgba(48,209,88,.7);background:var(--green-dim);font-weight:600}
+.p-chip.two{height:40px;line-height:1.05;text-align:center}
+.p-chip.two small{display:block;font-size:9px;color:var(--faint)}
+.p-chip.sel.two small{color:rgba(48,209,88,.8)}
+.p-foot{margin-top:12px;display:flex;gap:6px}
+.p-btn{font-size:11px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);color:var(--text)}
+.p-btn.r{margin-left:auto}
+.menubar{position:absolute;top:-38px;right:6px;display:flex;align-items:center;gap:6px;font:12px var(--mono);color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+
+/* lid demo */
+section{padding:84px 0}
+.kicker{font:12px var(--mono);color:var(--green);letter-spacing:.08em;text-transform:uppercase}
+h2{margin-top:10px;font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.025em;font-weight:720}
+.sub{margin-top:12px;color:var(--muted);max-width:40em}
+.three{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cmp{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--card)}
+.cmp.win{border-color:rgba(48,209,88,.45);background:linear-gradient(180deg,rgba(48,209,88,.09),rgba(48,209,88,.02))}
+.cmp h3{font-size:16px;font-weight:650}
+.cmp p{margin-top:6px;font-size:14px;color:var(--muted)}
+.lap{margin:6px 0 18px;height:92px;display:flex;align-items:flex-end;justify-content:center}
+.lap .base{width:150px;height:10px;border-radius:2px 2px 8px 8px;background:#2a302e;position:relative}
+.lap .lid{position:absolute;left:8px;right:8px;bottom:10px;height:8px;border-radius:3px;background:#3a413e;transform-origin:bottom}
+.lap .leak{position:absolute;left:20px;right:20px;bottom:-2px;height:14px;border-radius:50%;filter:blur(8px)}
+.lap.warm .leak{background:rgba(255,255,255,.55)}
+.lap.dark .leak{background:transparent}
+.lap.sleep .z{position:absolute;right:8px;bottom:30px;font:12px var(--mono);color:var(--faint)}
+.lap .pulse{position:absolute;left:50%;bottom:18px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{opacity:.25;transform:scale(.7)}}
+.res{margin-top:14px;font:13px var(--mono)}
+.res.bad{color:#ff8a7a}.res.ok{color:var(--green)}
+
+/* features */
+.grid{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--card)}
+.feat svg{width:26px;height:26px;stroke:var(--green);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{margin-top:14px;font-size:16px;font-weight:650}
+.feat p{margin-top:6px;font-size:14px;color:var(--muted)}
+
+/* uses */
+.uses{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px}
+.uses span{font:13px var(--mono);border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:var(--muted)}
+
+/* install */
+.steps{margin-top:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:var(--radius);padding:24px;background:var(--card)}
+.box h3{font-size:16px;font-weight:650;display:flex;align-items:center;gap:8px}
+.box .rec{font:11px var(--mono);color:var(--green);border:1px solid rgba(48,209,88,.4);border-radius:99px;padding:1px 8px}
+.box p,.box li{font-size:14px;color:var(--muted)}
+.box ol{margin:10px 0 0 18px}
+.box .cmd{margin-top:14px;max-width:none}
+
+/* faq */
+.faq{margin-top:32px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:18px 4px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";margin-left:auto;color:var(--faint);font-family:var(--mono)}
+details[open] summary:after{content:"−"}
+details p{margin-top:10px;color:var(--muted);font-size:15px;max-width:46em}
+details code{font-size:13px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#cfe}
+
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+footer .sp{flex:1}
+
+@media (max-width:860px){
+  .hero{padding:56px 0 40px}
+  .hero .wrap{grid-template-columns:1fr;gap:72px}
+  .three,.grid,.steps,.hero .wrap{grid-template-columns:minmax(0,1fr)}
+  section{padding:60px 0}
+  nav a.link.hide-s{display:none}
+}
+@media (max-width:420px){ .wrap{padding:0 16px} .lead{font-size:17px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="{{ROOT}}{{SELF}}"><img src="{{ROOT}}icon.png" alt="ArgusLid icon" width="28" height="28"><span>ArgusLid</span></a>
+    <span class="sp"></span>
+    <a class="link hide-s" href="#features"><span class="en">Features</span><span class="zh">功能</span></a>
+    <a class="link hide-s" href="#install"><span class="en">Install</span><span class="zh">安装</span></a>
+    <a class="link" href="https://github.com/GZhengHao/argus-lid">GitHub</a>
+    {{LANG_LINK}}
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="tag"><i></i><span class="en">Free · open source · macOS 14+</span><span class="zh">免费 · 开源 · macOS 14+</span></div>
+      <h1 class="en">Close the lid.<br>Screen goes dark.<br><span class="g">Your Mac keeps working.</span></h1>
+      <h1 class="zh">合上盖子，<br>屏幕熄灭，<br><span class="g">Mac 继续干活。</span></h1>
+      <p class="lead en">A tiny menu bar app that keeps your MacBook running with the lid closed, on battery, with no external display, while making sure every screen is actually off. Plus one-tap resolution and display arrangement for working on the move.</p>
+      <p class="lead zh">一个小小的菜单栏 App：合盖后 MacBook 继续运行，用电池、不接显示器也行，而且保证每块屏幕真的熄灭。另外还能一键切换分辨率、摆好外接屏，适合移动办公。</p>
+      <div class="cmd"><code><b>$</b> curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash"><span class="en">Copy</span><span class="zh">复制</span></button></div>
+      <div class="ctas">
+        <a class="btn" href="https://github.com/GZhengHao/argus-lid/releases/latest"><span class="en">Download DMG</span><span class="zh">下载 DMG</span></a>
+        <a class="btn" href="https://github.com/GZhengHao/argus-lid"><span class="en">Star on GitHub</span><span class="zh">GitHub 上点个 Star</span></a>
+        <span class="meta"><span class="en">Apple Silicon & Intel · ~1.5 MB</span><span class="zh">Apple 芯片和 Intel · 约 1.5 MB</span></span>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="menubar"><svg width="16" height="12" viewBox="0 0 24 16"><path d="M1 8s4-7 11-7 11 7 11 7-4 7-11 7S1 8 1 8z" fill="#e8ecea"/><circle cx="12" cy="8" r="3.3" fill="#07090a"/></svg>1h28m</div>
+      <div class="panel">
+        <div class="p-card">
+          <div class="p-row">
+            <div class="p-eye"><svg width="20" height="14" viewBox="0 0 24 16"><path d="M1 8s4-7 11-7 11 7 11 7-4 7-11 7S1 8 1 8z" fill="#30d158"/><circle cx="12" cy="8" r="3.3" fill="#0b1a10"/></svg></div>
+            <div><div class="p-name">ArgusLid</div><div class="p-on">ON</div></div>
+            <div class="p-sw"></div>
+          </div>
+          <div class="p-status"><i></i><span class="en">Lid closed: screens off + lock</span><span class="zh">合盖熄屏并锁屏</span><span>82%</span></div>
+          <div class="p-clock" id="clock">1:28:41<small class="en">until sleep</small><small class="zh">后自动睡眠</small></div>
+          <div class="p-bar"><div></div></div>
+        </div>
+        <div class="p-title"><span class="en" style="margin:0">After closing the lid</span><span class="zh" style="margin:0">合盖后</span></div>
+        <div class="p-grid">
+          <div class="p-chip">☾</div><div class="p-chip">∞</div><div class="p-chip">30m</div><div class="p-chip">1h</div>
+          <div class="p-chip sel">2h</div><div class="p-chip">4h</div><div class="p-chip">8h</div><div class="p-chip"><span class="en">Custom</span><span class="zh">自定义</span></div>
+        </div>
+        <div class="p-title"><span class="en" style="margin:0">Screen</span><span class="zh" style="margin:0">屏幕</span><span class="en">More ›</span><span class="zh">更多 ›</span></div>
+        <div class="p-grid">
+          <div class="p-chip two">1024<small>×666</small></div><div class="p-chip two">1280<small>×832</small></div>
+          <div class="p-chip two sel">1470<small>×956</small></div><div class="p-chip two">1710<small>×1112</small></div>
+        </div>
+        <div class="p-foot"><span class="p-btn"><span class="en">Lock</span><span class="zh">锁屏</span></span><span class="p-btn"><span class="en">Screen Off</span><span class="zh">熄屏</span></span><span class="p-btn r">⚙</span><span class="p-btn">⏻</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <div class="kicker"><span class="en">Why another keep-awake app</span><span class="zh">为什么又做一个防休眠工具</span></div>
+    <h2 class="en">Other tools either sleep, or leave the screen glowing.</h2>
+    <h2 class="zh">别的工具，要么合盖就睡，要么屏幕还亮着。</h2>
+    <p class="sub en">Most keep-awake apps only stop idle sleep, and macOS still sleeps the moment you close the lid. The ones that do survive a closed lid often keep the built-in backlight on behind it: wasted battery, extra heat.</p>
+    <p class="sub zh">大多数防休眠工具只能阻止「闲置休眠」，一合盖 macOS 照样睡。少数能合盖不睡的，盖子后面屏幕背光常常还亮着：费电、发热。</p>
+    <div class="three">
+      <div class="cmp">
+        <div class="lap sleep"><div class="base"><div class="lid"></div><span class="z">z z</span></div></div>
+        <h3 class="en">Idle-sleep blockers</h3><h3 class="zh">普通防休眠工具</h3>
+        <p class="en">caffeinate and power-assertion apps. Fine with the lid open.</p>
+        <p class="zh">caffeinate 和基于电源断言的工具。开盖时好用。</p>
+        <div class="res bad"><span class="en">✕ Lid closed → Mac sleeps</span><span class="zh">✕ 合盖 → 系统睡眠</span></div>
+      </div>
+      <div class="cmp">
+        <div class="lap warm"><div class="base"><div class="lid"></div><div class="leak"></div></div></div>
+        <h3 class="en">"Closed-lid" workarounds</h3><h3 class="zh">「合盖不睡」的做法</h3>
+        <p class="en">Keep the system awake, but the display behind the lid may stay lit.</p>
+        <p class="zh">系统是醒着，但盖子后面的屏幕可能还亮着。</p>
+        <div class="res bad"><span class="en">✕ Screen still glowing, warm</span><span class="zh">✕ 屏幕还亮，发热费电</span></div>
+      </div>
+      <div class="cmp win">
+        <div class="lap dark"><div class="base"><div class="lid"></div><div class="pulse"></div></div></div>
+        <h3>ArgusLid</h3>
+        <p class="en">Keeps the system running and turns every screen off the instant the lid closes.</p>
+        <p class="zh">系统继续运行，合盖瞬间熄灭所有屏幕。</p>
+        <div class="res ok"><span class="en">✓ Running, dark, cool</span><span class="zh">✓ 在跑、全黑、不发热</span></div>
+      </div>
+    </div>
+    <div class="uses">
+      <span>downloads</span><span>builds</span><span>renders</span><span>backups</span><span>SSH</span><span>local LLMs</span><span>AI agents</span><span>servers</span>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="kicker"><span class="en">Features</span><span class="zh">功能</span></div>
+    <h2 class="en">Small, focused, and quietly careful.</h2>
+    <h2 class="zh">小而专注，默默把细节做好。</h2>
+    <div class="grid">
+      <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/><path d="M8 10h8"/></svg>
+        <h3 class="en">Truly dark on close</h3><h3 class="zh">合盖真熄屏</h3>
+        <p class="en">Every screen turns off the instant the lid closes, and stays off if something tries to wake it.</p>
+        <p class="zh">合盖瞬间熄灭所有屏幕；有东西把屏幕唤醒，会再熄掉。</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg>
+        <h3 class="en">Timers that end in sleep</h3><h3 class="zh">到点自动睡</h3>
+        <p class="en">Sleep, always, 30 min to 8 h, or custom. When time's up, it locks and sleeps for you.</p>
+        <p class="zh">睡眠 / 一直运行 / 30 分钟到 8 小时 / 自定义。到点自动锁屏睡眠。</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10v4"/></svg>
+        <h3 class="en">Battery guard</h3><h3 class="zh">电量保护</h3>
+        <p class="en">Stops below 10–50% or when you unplug, so a closed Mac never drains to zero.</p>
+        <p class="zh">电量低于 10–50% 或拔掉电源时自动停止，不会把电耗光。</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <h3 class="en">Locks on close</h3><h3 class="zh">合盖即锁</h3>
+        <p class="en">Lock the moment the lid shuts, even with an external display. Your apps keep running.</p>
+        <p class="zh">合盖瞬间锁屏，接着外接屏也锁，程序照常运行。</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8h4M7 8v4M17 13h-4M17 13V9"/></svg>
+        <h3 class="en">One-tap resolution</h3><h3 class="zh">一键调分辨率</h3>
+        <p class="en">The same sharp HiDPI options as System Settings, right in the menu bar. Per display.</p>
+        <p class="zh">和系统设置一样清晰的 HiDPI 选项，就在菜单栏里，每块屏分别调。</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="9" height="7" rx="1.5"/><rect x="13" y="5" width="9" height="10" rx="1.5"/><path d="M6 19h12"/></svg>
+        <h3 class="en">Remembers your desk</h3><h3 class="zh">记住你的工位</h3>
+        <p class="en">Put a monitor left, above, right or mirrored. ArgusLid remembers it and restores it when you plug back in.</p>
+        <p class="zh">外接屏放左、上、右或镜像，按显示器记住，再插上自动恢复。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="kicker"><span class="en">Install</span><span class="zh">安装</span></div>
+    <h2 class="en">Ten seconds, no warnings.</h2>
+    <h2 class="zh">十秒装好，没有安全弹窗。</h2>
+    <div class="steps">
+      <div class="box">
+        <h3><span class="en">One command</span><span class="zh">一行命令</span><span class="rec"><span class="en">recommended</span><span class="zh">推荐</span></span></h3>
+        <p class="en">Paste into Terminal. It downloads the latest release, checks its SHA-256, installs to Applications and opens it. Run it again any time to upgrade.</p>
+        <p class="zh">粘贴到「终端」运行。自动下载最新版、校验 SHA-256、装进「应用程序」并打开。再运行一次就是升级。</p>
+        <div class="cmd"><code><b>$</b> curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash"><span class="en">Copy</span><span class="zh">复制</span></button></div>
+      </div>
+      <div class="box">
+        <h3><span class="en">Or download the DMG</span><span class="zh">或者下载 DMG</span></h3>
+        <ol class="en">
+          <li><a href="https://github.com/GZhengHao/argus-lid/releases/latest" style="color:var(--green)">Download</a> and drag ArgusLid to Applications.</li>
+          <li>The app isn't notarized yet, so macOS warns on first launch. Click <b>Done</b>.</li>
+          <li>Open System Settings → Privacy &amp; Security → <b>Open Anyway</b>.</li>
+        </ol>
+        <ol class="zh">
+          <li><a href="https://github.com/GZhengHao/argus-lid/releases/latest" style="color:var(--green)">下载</a>后把 ArgusLid 拖进「应用程序」。</li>
+          <li>App 暂未经 Apple 公证，首次打开会提示无法验证，点<b>完成</b>。</li>
+          <li>打开「系统设置 → 隐私与安全性」，点<b>仍要打开</b>。</li>
+        </ol>
+        <p style="margin-top:12px" class="en">After that, updates install from inside the app.</p>
+        <p style="margin-top:12px" class="zh">之后在 App 内一键更新即可。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div class="kicker">FAQ</div>
+    <h2 class="en">Questions</h2><h2 class="zh">常见问题</h2>
+    <div class="faq">
+      <details><summary><span class="en">How does it keep the Mac awake with the lid closed?</span><span class="zh">它是怎么做到合盖不睡的？</span></summary>
+        <p class="en">With <code>pmset -a disablesleep 1</code>, the only reliable way. Power assertions don't survive a lid close. On close it runs <code>pmset displaysleepnow</code> to turn every screen off, and repeats it if a display wakes up.</p>
+        <p class="zh">用 <code>pmset -a disablesleep 1</code>，这是唯一可靠的办法，电源断言在合盖时会失效。合盖瞬间执行 <code>pmset displaysleepnow</code> 熄灭所有屏幕，屏幕被唤醒还会再熄。</p></details>
+      <details><summary><span class="en">Is the password-free switch safe?</span><span class="zh">免密切换安全吗？</span></summary>
+        <p class="en">It's optional. It adds a sudoers rule at <code>/etc/sudoers.d/arguslid</code> that allows exactly two commands, <code>pmset -a disablesleep 0</code> and <code>1</code>, and nothing else. It's validated with <code>visudo</code> before install and can be removed from Settings any time.</p>
+        <p class="zh">这是可选的。它在 <code>/etc/sudoers.d/arguslid</code> 写一条规则，只放行 <code>pmset -a disablesleep 0</code> 和 <code>1</code> 两条命令，别的都不行。安装前用 <code>visudo</code> 校验，随时可以在设置里移除。</p></details>
+      <details><summary><span class="en">What happens when I quit?</span><span class="zh">退出后会怎样？</span></summary>
+        <p class="en">Normal sleep is restored. If the app is ever force-killed, run <code>sudo pmset -a disablesleep 0</code> to restore it by hand.</p>
+        <p class="zh">自动恢复正常睡眠。万一 App 被强制结束，运行 <code>sudo pmset -a disablesleep 0</code> 手动恢复。</p></details>
+      <details><summary><span class="en">Can I put it in my bag while it runs?</span><span class="zh">合盖运行时能放进包里吗？</span></summary>
+        <p class="en">Please don't. A running Mac with no airflow can get hot. Use a timer and the battery guard, and keep it somewhere it can breathe.</p>
+        <p class="zh">请不要。不通风的情况下运行会发热。用定时和电量保护，并放在通风的地方。</p></details>
+      <details><summary><span class="en">Why does macOS warn when I open the DMG version?</span><span class="zh">为什么 DMG 版首次打开有安全提示？</span></summary>
+        <p class="en">ArgusLid is free and not yet notarized by Apple. The one-command install avoids the warning; with the DMG, use Open Anyway once.</p>
+        <p class="zh">ArgusLid 是免费开源的，暂未经 Apple 公证。用一行命令安装不会有提示；DMG 版点一次「仍要打开」即可。</p></details>
+      <details><summary><span class="en">Is it an alternative to Amphetamine, KeepingYouAwake or Caffeine?</span><span class="zh">它能替代 Amphetamine、KeepingYouAwake、Caffeine 吗？</span></summary>
+        <p class="en">Those are great for keeping a Mac awake with the lid open. ArgusLid focuses on the closed lid: the Mac keeps running on battery with no external display, and every screen is turned off. Many people use both.</p>
+        <p class="zh">那些工具很适合开盖时防休眠。ArgusLid 专注合盖场景：用电池、不接显示器也能继续运行，并且熄灭所有屏幕。两者也可以一起用。</p></details>
+      <details><summary><span class="en">Why the name?</span><span class="zh">名字怎么来的？</span></summary>
+        <p class="en">Argus Panoptes, the hundred-eyed giant of Greek myth, never fully slept: some eyes closed, the rest kept watch. The lid is closed, but your Mac is still awake.</p>
+        <p class="zh">取自希腊神话里的百眼巨人阿耳戈斯：他睡觉时只合上一部分眼睛，其余的始终醒着守望。盖子合上了，Mac 还醒着。</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>ArgusLid · MIT License</span><span class="sp"></span>
+    <a href="https://github.com/GZhengHao/argus-lid">GitHub</a>
+    <a href="https://github.com/GZhengHao/argus-lid/releases">Releases</a>
+    <a href="https://github.com/GZhengHao/argus-lid/issues"><span class="en">Feedback</span><span class="zh">反馈</span></a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.onclick = function(){
+      var t = b.dataset.copy;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function(){
+        var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+        try { document.execCommand('copy'); } catch(e){} a.remove();
+      }).finally(function(){
+        b.classList.add('ok'); var old = b.innerHTML; b.textContent = '✓';
+        setTimeout(function(){ b.classList.remove('ok'); b.innerHTML = old; }, 1400);
+      });
+    };
+  });
+
+  // 面板里的倒计时动起来
+  var el = document.getElementById('clock'), s = 1*3600 + 28*60 + 41;
+  setInterval(function(){
+    s = s > 0 ? s - 1 : 2*3600;
+    var h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+    el.firstChild.nodeValue = h + ':' + String(m).padStart(2,'0') + ':' + String(x).padStart(2,'0');
+  }, 1000);
+})();
+</script>
+</body>
+</html>

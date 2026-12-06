@@ -1,16 +1,27 @@
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArgusLid</title>
-<meta name="description" content="Close the lid. Screen goes dark. Your Mac keeps working. A free, open-source macOS menu bar app: keep your MacBook running with the lid closed while every screen turns off. 合上盖子，屏幕熄灭，Mac 继续干活。">
+<title>ArgusLid: Keep your MacBook awake with the lid closed, screen off</title>
+<meta name="description" content="Free, open-source macOS menu bar app. Keep your MacBook running with the lid closed, on battery and without an external display, while every screen actually turns off. Timers, battery guard, one-tap resolution and display arrangement. macOS 14+.">
+<link rel="canonical" href="https://gzhenghao.github.io/argus-lid/">
+<link rel="alternate" hreflang="en" href="https://gzhenghao.github.io/argus-lid/">
+<link rel="alternate" hreflang="zh-CN" href="https://gzhenghao.github.io/argus-lid/zh/">
+<link rel="alternate" hreflang="x-default" href="https://gzhenghao.github.io/argus-lid/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ArgusLid">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="ArgusLid: close the lid, your Mac keeps working">
-<meta property="og:description" content="Keep your MacBook running with the lid closed, with every screen truly off. Free & open source. macOS 14+.">
-<meta property="og:image" content="https://gzhenghao.github.io/argus-lid/og.png">
+<meta property="og:description" content="Free, open-source macOS menu bar app. Keep your MacBook running with the lid closed, on battery and without an external display, while every screen actually turns off. Timers, battery guard, one-tap resolution and display arrangement. macOS 14+.">
 <meta property="og:url" content="https://gzhenghao.github.io/argus-lid/">
+<meta property="og:image" content="https://gzhenghao.github.io/argus-lid/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ArgusLid", "description": "Free, open-source macOS menu bar app. Keep your MacBook running with the lid closed, on battery and without an external display, while every screen actually turns off. Timers, battery guard, one-tap resolution and display arrangement. macOS 14+.", "url": "https://gzhenghao.github.io/argus-lid/", "operatingSystem": "macOS 14 or later", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/GZhengHao/argus-lid/releases/latest", "codeRepository": "https://github.com/GZhengHao/argus-lid", "license": "https://opensource.org/licenses/MIT", "image": "https://gzhenghao.github.io/argus-lid/og.png", "inLanguage": "en"}</script>
 <style>
 :root{
   --bg:#07090a; --bg2:#0d1112; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
@@ -158,28 +169,28 @@ footer .sp{flex:1}
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#"><img src="icon.png" alt=""><span>ArgusLid</span></a>
+    <a class="brand" href="./"><img src="icon.png" alt="ArgusLid icon" width="28" height="28"><span>ArgusLid</span></a>
     <span class="sp"></span>
-    <a class="link hide-s" href="#features"><span class="en">Features</span><span class="zh">功能</span></a>
-    <a class="link hide-s" href="#install"><span class="en">Install</span><span class="zh">安装</span></a>
+    <a class="link hide-s" href="#features"><span>Features</span></a>
+    <a class="link hide-s" href="#install"><span>Install</span></a>
     <a class="link" href="https://github.com/GZhengHao/argus-lid">GitHub</a>
-    <button class="lang" id="lang" aria-label="Switch language">中文</button>
+    <a class="lang" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap">
     <div>
-      <div class="tag"><i></i><span class="en">Free · open source · macOS 14+</span><span class="zh">免费 · 开源 · macOS 14+</span></div>
-      <h1 class="en">Close the lid.<br>Screen goes dark.<br><span class="g">Your Mac keeps working.</span></h1>
-      <h1 class="zh">合上盖子，<br>屏幕熄灭，<br><span class="g">Mac 继续干活。</span></h1>
-      <p class="lead en">A tiny menu bar app that keeps your MacBook running with the lid closed, on battery, with no external display, while making sure every screen is actually off. Plus one-tap resolution and display arrangement for working on the move.</p>
-      <p class="lead zh">一个小小的菜单栏 App：合盖后 MacBook 继续运行，用电池、不接显示器也行，而且保证每块屏幕真的熄灭。另外还能一键切换分辨率、摆好外接屏，适合移动办公。</p>
-      <div class="cmd"><code><b>$</b> curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash"><span class="en">Copy</span><span class="zh">复制</span></button></div>
+      <div class="tag"><i></i><span>Free · open source · macOS 14+</span></div>
+      <h1>Close the lid.<br>Screen goes dark.<br><span class="g">Your Mac keeps working.</span></h1>
+      
+      <p class="lead">A tiny menu bar app that keeps your MacBook running with the lid closed, on battery, with no external display, while making sure every screen is actually off. Plus one-tap resolution and display arrangement for working on the move.</p>
+      
+      <div class="cmd"><code><b>$</b> curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash"><span>Copy</span></button></div>
       <div class="ctas">
-        <a class="btn" href="https://github.com/GZhengHao/argus-lid/releases/latest"><span class="en">Download DMG</span><span class="zh">下载 DMG</span></a>
-        <a class="btn" href="https://github.com/GZhengHao/argus-lid"><span class="en">Star on GitHub</span><span class="zh">GitHub 上点个 Star</span></a>
-        <span class="meta"><span class="en">Apple Silicon & Intel · ~1.5 MB</span><span class="zh">Apple 芯片和 Intel · 约 1.5 MB</span></span>
+        <a class="btn" href="https://github.com/GZhengHao/argus-lid/releases/latest"><span>Download DMG</span></a>
+        <a class="btn" href="https://github.com/GZhengHao/argus-lid"><span>Star on GitHub</span></a>
+        <span class="meta"><span>Apple Silicon & Intel · ~1.5 MB</span></span>
       </div>
     </div>
 
@@ -192,21 +203,21 @@ footer .sp{flex:1}
             <div><div class="p-name">ArgusLid</div><div class="p-on">ON</div></div>
             <div class="p-sw"></div>
           </div>
-          <div class="p-status"><i></i><span class="en">Lid closed: screens off + lock</span><span class="zh">合盖熄屏并锁屏</span><span>82%</span></div>
-          <div class="p-clock" id="clock">1:28:41<small class="en">until sleep</small><small class="zh">后自动睡眠</small></div>
+          <div class="p-status"><i></i><span>Lid closed: screens off + lock</span><span>82%</span></div>
+          <div class="p-clock" id="clock">1:28:41<small>until sleep</small></div>
           <div class="p-bar"><div></div></div>
         </div>
-        <div class="p-title"><span class="en" style="margin:0">After closing the lid</span><span class="zh" style="margin:0">合盖后</span></div>
+        <div class="p-title"><span style="margin:0">After closing the lid</span></div>
         <div class="p-grid">
           <div class="p-chip">☾</div><div class="p-chip">∞</div><div class="p-chip">30m</div><div class="p-chip">1h</div>
-          <div class="p-chip sel">2h</div><div class="p-chip">4h</div><div class="p-chip">8h</div><div class="p-chip"><span class="en">Custom</span><span class="zh">自定义</span></div>
+          <div class="p-chip sel">2h</div><div class="p-chip">4h</div><div class="p-chip">8h</div><div class="p-chip"><span>Custom</span></div>
         </div>
-        <div class="p-title"><span class="en" style="margin:0">Screen</span><span class="zh" style="margin:0">屏幕</span><span class="en">More ›</span><span class="zh">更多 ›</span></div>
+        <div class="p-title"><span style="margin:0">Screen</span><span>More ›</span></div>
         <div class="p-grid">
           <div class="p-chip two">1024<small>×666</small></div><div class="p-chip two">1280<small>×832</small></div>
           <div class="p-chip two sel">1470<small>×956</small></div><div class="p-chip two">1710<small>×1112</small></div>
         </div>
-        <div class="p-foot"><span class="p-btn"><span class="en">Lock</span><span class="zh">锁屏</span></span><span class="p-btn"><span class="en">Screen Off</span><span class="zh">熄屏</span></span><span class="p-btn r">⚙</span><span class="p-btn">⏻</span></div>
+        <div class="p-foot"><span class="p-btn"><span>Lock</span></span><span class="p-btn"><span>Screen Off</span></span><span class="p-btn r">⚙</span><span class="p-btn">⏻</span></div>
       </div>
     </div>
   </div>
@@ -214,32 +225,32 @@ footer .sp{flex:1}
 
 <section id="why">
   <div class="wrap">
-    <div class="kicker"><span class="en">Why another keep-awake app</span><span class="zh">为什么又做一个防休眠工具</span></div>
-    <h2 class="en">Other tools either sleep, or leave the screen glowing.</h2>
-    <h2 class="zh">别的工具，要么合盖就睡，要么屏幕还亮着。</h2>
-    <p class="sub en">Most keep-awake apps only stop idle sleep, and macOS still sleeps the moment you close the lid. The ones that do survive a closed lid often keep the built-in backlight on behind it: wasted battery, extra heat.</p>
-    <p class="sub zh">大多数防休眠工具只能阻止「闲置休眠」，一合盖 macOS 照样睡。少数能合盖不睡的，盖子后面屏幕背光常常还亮着：费电、发热。</p>
+    <div class="kicker"><span>Why another keep-awake app</span></div>
+    <h2>Other tools either sleep, or leave the screen glowing.</h2>
+    
+    <p class="sub">Most keep-awake apps only stop idle sleep, and macOS still sleeps the moment you close the lid. The ones that do survive a closed lid often keep the built-in backlight on behind it: wasted battery, extra heat.</p>
+    
     <div class="three">
       <div class="cmp">
         <div class="lap sleep"><div class="base"><div class="lid"></div><span class="z">z z</span></div></div>
-        <h3 class="en">Idle-sleep blockers</h3><h3 class="zh">普通防休眠工具</h3>
-        <p class="en">caffeinate and power-assertion apps. Fine with the lid open.</p>
-        <p class="zh">caffeinate 和基于电源断言的工具。开盖时好用。</p>
-        <div class="res bad"><span class="en">✕ Lid closed → Mac sleeps</span><span class="zh">✕ 合盖 → 系统睡眠</span></div>
+        <h3>Idle-sleep blockers</h3>
+        <p>caffeinate and power-assertion apps. Fine with the lid open.</p>
+        
+        <div class="res bad"><span>✕ Lid closed → Mac sleeps</span></div>
       </div>
       <div class="cmp">
         <div class="lap warm"><div class="base"><div class="lid"></div><div class="leak"></div></div></div>
-        <h3 class="en">"Closed-lid" workarounds</h3><h3 class="zh">「合盖不睡」的做法</h3>
-        <p class="en">Keep the system awake, but the display behind the lid may stay lit.</p>
-        <p class="zh">系统是醒着，但盖子后面的屏幕可能还亮着。</p>
-        <div class="res bad"><span class="en">✕ Screen still glowing, warm</span><span class="zh">✕ 屏幕还亮，发热费电</span></div>
+        <h3>"Closed-lid" workarounds</h3>
+        <p>Keep the system awake, but the display behind the lid may stay lit.</p>
+        
+        <div class="res bad"><span>✕ Screen still glowing, warm</span></div>
       </div>
       <div class="cmp win">
         <div class="lap dark"><div class="base"><div class="lid"></div><div class="pulse"></div></div></div>
         <h3>ArgusLid</h3>
-        <p class="en">Keeps the system running and turns every screen off the instant the lid closes.</p>
-        <p class="zh">系统继续运行，合盖瞬间熄灭所有屏幕。</p>
-        <div class="res ok"><span class="en">✓ Running, dark, cool</span><span class="zh">✓ 在跑、全黑、不发热</span></div>
+        <p>Keeps the system running and turns every screen off the instant the lid closes.</p>
+        
+        <div class="res ok"><span>✓ Running, dark, cool</span></div>
       </div>
     </div>
     <div class="uses">
@@ -250,64 +261,60 @@ footer .sp{flex:1}
 
 <section id="features">
   <div class="wrap">
-    <div class="kicker"><span class="en">Features</span><span class="zh">功能</span></div>
-    <h2 class="en">Small, focused, and quietly careful.</h2>
-    <h2 class="zh">小而专注，默默把细节做好。</h2>
+    <div class="kicker"><span>Features</span></div>
+    <h2>Small, focused, and quietly careful.</h2>
+    
     <div class="grid">
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/><path d="M8 10h8"/></svg>
-        <h3 class="en">Truly dark on close</h3><h3 class="zh">合盖真熄屏</h3>
-        <p class="en">Every screen turns off the instant the lid closes, and stays off if something tries to wake it.</p>
-        <p class="zh">合盖瞬间熄灭所有屏幕；有东西把屏幕唤醒，会再熄掉。</p></div>
+        <h3>Truly dark on close</h3>
+        <p>Every screen turns off the instant the lid closes, and stays off if something tries to wake it.</p>
+        </div>
       <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg>
-        <h3 class="en">Timers that end in sleep</h3><h3 class="zh">到点自动睡</h3>
-        <p class="en">Sleep, always, 30 min to 8 h, or custom. When time's up, it locks and sleeps for you.</p>
-        <p class="zh">睡眠 / 一直运行 / 30 分钟到 8 小时 / 自定义。到点自动锁屏睡眠。</p></div>
+        <h3>Timers that end in sleep</h3>
+        <p>Sleep, always, 30 min to 8 h, or custom. When time's up, it locks and sleeps for you.</p>
+        </div>
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10v4"/></svg>
-        <h3 class="en">Battery guard</h3><h3 class="zh">电量保护</h3>
-        <p class="en">Stops below 10–50% or when you unplug, so a closed Mac never drains to zero.</p>
-        <p class="zh">电量低于 10–50% 或拔掉电源时自动停止，不会把电耗光。</p></div>
+        <h3>Battery guard</h3>
+        <p>Stops below 10–50% or when you unplug, so a closed Mac never drains to zero.</p>
+        </div>
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <h3 class="en">Locks on close</h3><h3 class="zh">合盖即锁</h3>
-        <p class="en">Lock the moment the lid shuts, even with an external display. Your apps keep running.</p>
-        <p class="zh">合盖瞬间锁屏，接着外接屏也锁，程序照常运行。</p></div>
+        <h3>Locks on close</h3>
+        <p>Lock the moment the lid shuts, even with an external display. Your apps keep running.</p>
+        </div>
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8h4M7 8v4M17 13h-4M17 13V9"/></svg>
-        <h3 class="en">One-tap resolution</h3><h3 class="zh">一键调分辨率</h3>
-        <p class="en">The same sharp HiDPI options as System Settings, right in the menu bar. Per display.</p>
-        <p class="zh">和系统设置一样清晰的 HiDPI 选项，就在菜单栏里，每块屏分别调。</p></div>
+        <h3>One-tap resolution</h3>
+        <p>The same sharp HiDPI options as System Settings, right in the menu bar. Per display.</p>
+        </div>
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="9" height="7" rx="1.5"/><rect x="13" y="5" width="9" height="10" rx="1.5"/><path d="M6 19h12"/></svg>
-        <h3 class="en">Remembers your desk</h3><h3 class="zh">记住你的工位</h3>
-        <p class="en">Put a monitor left, above, right or mirrored. ArgusLid remembers it and restores it when you plug back in.</p>
-        <p class="zh">外接屏放左、上、右或镜像，按显示器记住，再插上自动恢复。</p></div>
+        <h3>Remembers your desk</h3>
+        <p>Put a monitor left, above, right or mirrored. ArgusLid remembers it and restores it when you plug back in.</p>
+        </div>
     </div>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
-    <div class="kicker"><span class="en">Install</span><span class="zh">安装</span></div>
-    <h2 class="en">Ten seconds, no warnings.</h2>
-    <h2 class="zh">十秒装好，没有安全弹窗。</h2>
+    <div class="kicker"><span>Install</span></div>
+    <h2>Ten seconds, no warnings.</h2>
+    
     <div class="steps">
       <div class="box">
-        <h3><span class="en">One command</span><span class="zh">一行命令</span><span class="rec"><span class="en">recommended</span><span class="zh">推荐</span></span></h3>
-        <p class="en">Paste into Terminal. It downloads the latest release, checks its SHA-256, installs to Applications and opens it. Run it again any time to upgrade.</p>
-        <p class="zh">粘贴到「终端」运行。自动下载最新版、校验 SHA-256、装进「应用程序」并打开。再运行一次就是升级。</p>
-        <div class="cmd"><code><b>$</b> curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash"><span class="en">Copy</span><span class="zh">复制</span></button></div>
+        <h3><span>One command</span><span class="rec"><span>recommended</span></span></h3>
+        <p>Paste into Terminal. It downloads the latest release, checks its SHA-256, installs to Applications and opens it. Run it again any time to upgrade.</p>
+        
+        <div class="cmd"><code><b>$</b> curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash</code><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/GZhengHao/argus-lid/main/install.sh | bash"><span>Copy</span></button></div>
       </div>
       <div class="box">
-        <h3><span class="en">Or download the DMG</span><span class="zh">或者下载 DMG</span></h3>
-        <ol class="en">
+        <h3><span>Or download the DMG</span></h3>
+        <ol>
           <li><a href="https://github.com/GZhengHao/argus-lid/releases/latest" style="color:var(--green)">Download</a> and drag ArgusLid to Applications.</li>
           <li>The app isn't notarized yet, so macOS warns on first launch. Click <b>Done</b>.</li>
           <li>Open System Settings → Privacy &amp; Security → <b>Open Anyway</b>.</li>
         </ol>
-        <ol class="zh">
-          <li><a href="https://github.com/GZhengHao/argus-lid/releases/latest" style="color:var(--green)">下载</a>后把 ArgusLid 拖进「应用程序」。</li>
-          <li>App 暂未经 Apple 公证，首次打开会提示无法验证，点<b>完成</b>。</li>
-          <li>打开「系统设置 → 隐私与安全性」，点<b>仍要打开</b>。</li>
-        </ol>
-        <p style="margin-top:12px" class="en">After that, updates install from inside the app.</p>
-        <p style="margin-top:12px" class="zh">之后在 App 内一键更新即可。</p>
+        
+        <p style="margin-top:12px">After that, updates install from inside the app.</p>
+        
       </div>
     </div>
   </div>
@@ -316,26 +323,29 @@ footer .sp{flex:1}
 <section id="faq" style="padding-top:20px">
   <div class="wrap">
     <div class="kicker">FAQ</div>
-    <h2 class="en">Questions</h2><h2 class="zh">常见问题</h2>
+    <h2>Questions</h2>
     <div class="faq">
-      <details><summary><span class="en">How does it keep the Mac awake with the lid closed?</span><span class="zh">它是怎么做到合盖不睡的？</span></summary>
-        <p class="en">With <code>pmset -a disablesleep 1</code>, the only reliable way. Power assertions don't survive a lid close. On close it runs <code>pmset displaysleepnow</code> to turn every screen off, and repeats it if a display wakes up.</p>
-        <p class="zh">用 <code>pmset -a disablesleep 1</code>，这是唯一可靠的办法，电源断言在合盖时会失效。合盖瞬间执行 <code>pmset displaysleepnow</code> 熄灭所有屏幕，屏幕被唤醒还会再熄。</p></details>
-      <details><summary><span class="en">Is the password-free switch safe?</span><span class="zh">免密切换安全吗？</span></summary>
-        <p class="en">It's optional. It adds a sudoers rule at <code>/etc/sudoers.d/arguslid</code> that allows exactly two commands, <code>pmset -a disablesleep 0</code> and <code>1</code>, and nothing else. It's validated with <code>visudo</code> before install and can be removed from Settings any time.</p>
-        <p class="zh">这是可选的。它在 <code>/etc/sudoers.d/arguslid</code> 写一条规则，只放行 <code>pmset -a disablesleep 0</code> 和 <code>1</code> 两条命令，别的都不行。安装前用 <code>visudo</code> 校验，随时可以在设置里移除。</p></details>
-      <details><summary><span class="en">What happens when I quit?</span><span class="zh">退出后会怎样？</span></summary>
-        <p class="en">Normal sleep is restored. If the app is ever force-killed, run <code>sudo pmset -a disablesleep 0</code> to restore it by hand.</p>
-        <p class="zh">自动恢复正常睡眠。万一 App 被强制结束，运行 <code>sudo pmset -a disablesleep 0</code> 手动恢复。</p></details>
-      <details><summary><span class="en">Can I put it in my bag while it runs?</span><span class="zh">合盖运行时能放进包里吗？</span></summary>
-        <p class="en">Please don't. A running Mac with no airflow can get hot. Use a timer and the battery guard, and keep it somewhere it can breathe.</p>
-        <p class="zh">请不要。不通风的情况下运行会发热。用定时和电量保护，并放在通风的地方。</p></details>
-      <details><summary><span class="en">Why does macOS warn when I open the DMG version?</span><span class="zh">为什么 DMG 版首次打开有安全提示？</span></summary>
-        <p class="en">ArgusLid is free and not yet notarized by Apple. The one-command install avoids the warning; with the DMG, use Open Anyway once.</p>
-        <p class="zh">ArgusLid 是免费开源的，暂未经 Apple 公证。用一行命令安装不会有提示；DMG 版点一次「仍要打开」即可。</p></details>
-      <details><summary><span class="en">Why the name?</span><span class="zh">名字怎么来的？</span></summary>
-        <p class="en">Argus Panoptes, the hundred-eyed giant of Greek myth, never fully slept: some eyes closed, the rest kept watch. The lid is closed, but your Mac is still awake.</p>
-        <p class="zh">取自希腊神话里的百眼巨人阿耳戈斯：他睡觉时只合上一部分眼睛，其余的始终醒着守望。盖子合上了，Mac 还醒着。</p></details>
+      <details><summary><span>How does it keep the Mac awake with the lid closed?</span></summary>
+        <p>With <code>pmset -a disablesleep 1</code>, the only reliable way. Power assertions don't survive a lid close. On close it runs <code>pmset displaysleepnow</code> to turn every screen off, and repeats it if a display wakes up.</p>
+        </details>
+      <details><summary><span>Is the password-free switch safe?</span></summary>
+        <p>It's optional. It adds a sudoers rule at <code>/etc/sudoers.d/arguslid</code> that allows exactly two commands, <code>pmset -a disablesleep 0</code> and <code>1</code>, and nothing else. It's validated with <code>visudo</code> before install and can be removed from Settings any time.</p>
+        </details>
+      <details><summary><span>What happens when I quit?</span></summary>
+        <p>Normal sleep is restored. If the app is ever force-killed, run <code>sudo pmset -a disablesleep 0</code> to restore it by hand.</p>
+        </details>
+      <details><summary><span>Can I put it in my bag while it runs?</span></summary>
+        <p>Please don't. A running Mac with no airflow can get hot. Use a timer and the battery guard, and keep it somewhere it can breathe.</p>
+        </details>
+      <details><summary><span>Why does macOS warn when I open the DMG version?</span></summary>
+        <p>ArgusLid is free and not yet notarized by Apple. The one-command install avoids the warning; with the DMG, use Open Anyway once.</p>
+        </details>
+      <details><summary><span>Is it an alternative to Amphetamine, KeepingYouAwake or Caffeine?</span></summary>
+        <p>Those are great for keeping a Mac awake with the lid open. ArgusLid focuses on the closed lid: the Mac keeps running on battery with no external display, and every screen is turned off. Many people use both.</p>
+        </details>
+      <details><summary><span>Why the name?</span></summary>
+        <p>Argus Panoptes, the hundred-eyed giant of Greek myth, never fully slept: some eyes closed, the rest kept watch. The lid is closed, but your Mac is still awake.</p>
+        </details>
     </div>
   </div>
 </section>
@@ -345,24 +355,12 @@ footer .sp{flex:1}
     <span>ArgusLid · MIT License</span><span class="sp"></span>
     <a href="https://github.com/GZhengHao/argus-lid">GitHub</a>
     <a href="https://github.com/GZhengHao/argus-lid/releases">Releases</a>
-    <a href="https://github.com/GZhengHao/argus-lid/issues"><span class="en">Feedback</span><span class="zh">反馈</span></a>
+    <a href="https://github.com/GZhengHao/argus-lid/issues"><span>Feedback</span></a>
   </div>
 </footer>
 
 <script>
 (function(){
-  var root = document.documentElement, btn = document.getElementById('lang');
-  function set(l){
-    root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-CN' : 'en';
-    btn.textContent = l === 'zh' ? 'EN' : '中文';
-    document.title = l === 'zh' ? 'ArgusLid：合盖不休眠，屏幕真熄灭' : 'ArgusLid: close the lid, keep working';
-    try { localStorage.setItem('lang', l); } catch(e){}
-  }
-  var saved = null; try { saved = localStorage.getItem('lang'); } catch(e){}
-  var q = new URLSearchParams(location.search).get('lang');
-  set(q === 'zh' || q === 'en' ? q : saved || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'));
-  btn.onclick = function(){ set(root.dataset.lang === 'zh' ? 'en' : 'zh'); };
-
   document.querySelectorAll('.copy').forEach(function(b){
     b.onclick = function(){
       var t = b.dataset.copy;
