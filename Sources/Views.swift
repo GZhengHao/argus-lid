@@ -27,6 +27,7 @@ struct RootView: View {
             }
         }
         .frame(width: 320)
+        .fitToScreen()
         .onAppear { c.refresh(); dm.reload() }
     }
 }
@@ -46,7 +47,8 @@ struct MainView: View {
                 if c.needsRuleWarning { RuleBanner() }
                 UpdateBanner()
                 DurationPicker()
-                StatusRows(openDisplay: openDisplay)
+                ResolutionStrip(openDisplay: openDisplay)
+                StatusRows()
                 Footer(openSettings: openSettings)
             }
             .padding(14)
@@ -191,44 +193,57 @@ struct DurationPicker: View {
     }
 }
 
-struct StatusRows: View {
-    @EnvironmentObject var c: Controller
+/// 主面板上的分辨率快捷切换：内建屏的清晰选项一排排开，点一下就换；「更多」进入完整页面
+struct ResolutionStrip: View {
     @EnvironmentObject var dm: DisplayManager
     var openDisplay: () -> Void
 
-    /// 电量 + 显示器分辨率（合盖行为已经写在顶部状态行里，不再重复）
     var body: some View {
-        VStack(spacing: 0) {
-            if let b = c.battery {
-                InfoRow(icon: batteryIcon(b), text: "电量 \(b.percent)%",
-                        detail: (b.onBattery ? "电池" : (b.charging ? "充电中" : "电源"))
-                              + (c.lowBatteryOff ? " · ≤\(c.lowBatteryThreshold)% 停止保持运行" : ""),
-                        warn: b.onBattery && c.lowBatteryOff && b.percent <= c.lowBatteryThreshold + 10)
-                    .padding(12)
-                Divider().opacity(0.5).padding(.horizontal, 12)
-            }
-            Button(action: openDisplay) {
-                HStack(spacing: 8) {
-                    Image(systemName: dm.displays.count > 1 ? "display.2" : "display")
-                        .frame(width: 18).foregroundStyle(.secondary)
-                    Text("分辨率").font(.callout)
+        if let d = dm.builtin {
+            let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: min(4, max(1, d.quick.count)))
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    SectionTitle(dm.displays.count > 1 ? "分辨率 · \(d.name)" : "分辨率")
                     Spacer()
-                    Text(displaySummary).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    Button(action: openDisplay) {
+                        HStack(spacing: 3) {
+                            Text(dm.displays.count > 1 ? "全部显示器" : "更多")
+                            Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+                        }
+                        .font(.caption).foregroundStyle(.secondary)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("所有显示器、全部分辨率、恢复默认")
                 }
-                .padding(12)
-                .contentShape(Rectangle())
+                LazyVGrid(columns: cols, spacing: 6) {
+                    ForEach(d.quick) { o in
+                        Chip(title: "\(o.width)", subtitle: "×\(o.height)" + (o.isDefault ? " ·默认" : ""),
+                             selected: o.id == d.currentID, compact: true) {
+                            if o.id != d.currentID { dm.apply(o, on: d.id) }
+                        }
+                        .help("看起来像 \(o.width)×\(o.height)" + (o.isDefault ? "（默认）" : ""))
+                    }
+                }
+                if let e = dm.lastError { Banner(icon: "exclamationmark.triangle", text: e) { dm.lastError = nil } }
             }
-            .buttonStyle(.plain)
-            .help("调整显示器分辨率")
         }
-        .glassEffect(.regular, in: .rect(cornerRadius: 14))
     }
+}
 
-    var displaySummary: String {
-        guard let d = dm.builtin, let cur = d.current else { return "—" }
-        let s = "\(cur.width)×\(cur.height)"
-        return dm.displays.count > 1 ? "\(s) · \(dm.displays.count) 块屏" : s
+struct StatusRows: View {
+    @EnvironmentObject var c: Controller
+
+    /// 只保留电量这一行（合盖行为已经写在顶部状态行里，不再重复）
+    var body: some View {
+        if let b = c.battery {
+            InfoRow(icon: batteryIcon(b), text: "电量 \(b.percent)%",
+                    detail: (b.onBattery ? "电池" : (b.charging ? "充电中" : "电源"))
+                          + (c.lowBatteryOff ? " · ≤\(c.lowBatteryThreshold)% 停止保持运行" : ""),
+                    warn: b.onBattery && c.lowBatteryOff && b.percent <= c.lowBatteryThreshold + 10)
+                .padding(12)
+                .glassEffect(.regular, in: .rect(cornerRadius: 14))
+        }
     }
 
     func batteryIcon(_ b: System.Battery) -> String {
@@ -550,6 +565,7 @@ struct SwitchRow: View {
 struct Chip: View {
     let title: String
     var symbol: String? = nil      // 用 SF Symbol 代替文字（如 ∞），图形比字符更大更清楚
+    var subtitle: String? = nil    // 第二行小字（如分辨率的高度）
     let selected: Bool
     var compact = false
     let action: () -> Void
@@ -560,6 +576,13 @@ struct Chip: View {
                 if let symbol {
                     Image(systemName: symbol)
                         .font(.system(size: compact ? 13 : 17, weight: selected ? .bold : .semibold))
+                } else if let subtitle {
+                    VStack(spacing: 0) {
+                        Text(title).font(.system(.callout, design: .monospaced).weight(selected ? .semibold : .regular))
+                        Text(subtitle).font(.system(size: 9, design: .monospaced))
+                            .foregroundStyle(selected ? accent.opacity(0.8) : .secondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 } else {
                     Text(title)
                         .font(.system(compact ? .caption : .callout, design: .monospaced).weight(selected ? .semibold : .regular))
@@ -567,7 +590,7 @@ struct Chip: View {
             }
                 .foregroundStyle(selected ? accent : .primary)
                 .frame(maxWidth: .infinity)
-                .frame(height: compact ? 14 : 20)
+                .frame(height: subtitle != nil ? 30 : (compact ? 14 : 20))
                 .accessibilityLabel(title)
                 .padding(.vertical, compact ? 5 : 8)
                 .contentShape(Rectangle())
@@ -661,4 +684,24 @@ struct UpdateBanner: View {
         default: return "当前 \(updater.currentVersion)，更新后自动重启，合盖状态不受影响"
         }
     }
+}
+
+// MARK: - 屏幕放不下时滚动
+
+/// 面板比屏幕还高时（例如分辨率调到很低），变成可滚动的，保证每个按钮都够得着
+private struct FitToScreen: ViewModifier {
+    @State private var contentHeight: CGFloat = 0
+    func body(content: Content) -> some View {
+        let maxH = max(300, (NSScreen.main?.visibleFrame.height ?? 900) - 24)
+        ScrollView(.vertical) {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(contentHeight > maxH ? .automatic : .hidden)
+        .frame(height: contentHeight == 0 ? nil : min(contentHeight, maxH))
+    }
+}
+
+extension View {
+    func fitToScreen() -> some View { modifier(FitToScreen()) }
 }

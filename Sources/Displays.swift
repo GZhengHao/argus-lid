@@ -19,6 +19,8 @@ struct DisplayEntry: Identifiable {
     let name: String
     let isBuiltin: Bool
     let options: [ResolutionOption]
+    /// 和系统设置一致的清晰选项（不受「显示全部」影响），主面板快捷切换用
+    let quick: [ResolutionOption]
     let currentID: String
 
     var current: ResolutionOption? { options.first { $0.id == currentID } }
@@ -84,33 +86,35 @@ final class DisplayManager: ObservableObject {
         let ratio = defaultMode.map { Double($0.width) / Double($0.height) } ?? 1.6
 
         // 默认只列出和系统设置一致的选项：同一宽高比、HiDPI 屏只要 HiDPI 模式
-        var candidates = all.filter { m in
-            if showAll { return true }
+        let standard = { (m: CGDisplayMode) -> Bool in
             guard (m.pixelWidth > m.width) == supportsHiDPI else { return false }
             return abs(Double(m.width) / Double(m.height) - ratio) < 0.01
         }
-        if !candidates.contains(where: { Self.key($0) == Self.key(current) }) { candidates.append(current) }
-
-        // 同一分辨率有多个刷新率：优先和当前一致，其次最高
-        var best: [String: CGDisplayMode] = [:]
-        for m in candidates {
-            let k = Self.key(m)
-            guard let b = best[k] else { best[k] = m; continue }
-            let sameAsCurrent = { (x: CGDisplayMode) in abs(x.refreshRate - current.refreshRate) < 0.5 }
-            if sameAsCurrent(m) && !sameAsCurrent(b) || (sameAsCurrent(m) == sameAsCurrent(b) && m.refreshRate > b.refreshRate) {
-                best[k] = m
-            }
-        }
-
         let defaultKey = defaultMode.map(Self.key)
-        let options = best.values.map { m in
-            ResolutionOption(id: Self.key(m), width: m.width, height: m.height,
-                             hiDPI: m.pixelWidth > m.width, isDefault: Self.key(m) == defaultKey, mode: m)
+        let build = { (modes: [CGDisplayMode]) -> [ResolutionOption] in
+            var candidates = modes
+            if !candidates.contains(where: { Self.key($0) == Self.key(current) }) { candidates.append(current) }
+            // 同一分辨率有多个刷新率：优先和当前一致，其次最高
+            var best: [String: CGDisplayMode] = [:]
+            let sameAsCurrent = { (x: CGDisplayMode) in abs(x.refreshRate - current.refreshRate) < 0.5 }
+            for m in candidates {
+                let k = Self.key(m)
+                guard let b = best[k] else { best[k] = m; continue }
+                if sameAsCurrent(m) && !sameAsCurrent(b) || (sameAsCurrent(m) == sameAsCurrent(b) && m.refreshRate > b.refreshRate) {
+                    best[k] = m
+                }
+            }
+            return best.values.map { m in
+                ResolutionOption(id: Self.key(m), width: m.width, height: m.height,
+                                 hiDPI: m.pixelWidth > m.width, isDefault: Self.key(m) == defaultKey, mode: m)
+            }
+            .sorted { ($0.width, $0.height, $0.hiDPI ? 0 : 1) < ($1.width, $1.height, $1.hiDPI ? 0 : 1) }
         }
-        .sorted { ($0.width, $0.height, $0.hiDPI ? 0 : 1) < ($1.width, $1.height, $1.hiDPI ? 0 : 1) }
+        let quick = build(all.filter(standard))
+        let options = showAll ? build(all) : quick
 
         return DisplayEntry(id: id, name: Self.name(of: id), isBuiltin: CGDisplayIsBuiltin(id) != 0,
-                            options: options, currentID: Self.key(current))
+                            options: options, quick: quick, currentID: Self.key(current))
     }
 
     private static func name(of id: CGDirectDisplayID) -> String {
