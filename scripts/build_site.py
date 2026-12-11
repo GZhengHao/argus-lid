@@ -11,6 +11,7 @@ REPO = "https://github.com/GZhengHao/argus-lid"
 here = os.path.dirname(os.path.abspath(__file__))
 docs = os.path.join(here, "..", "docs")
 tpl = open(os.path.join(here, "site.html"), encoding="utf-8").read()
+VERSION = re.search(r'^VERSION=(\S+)', open(os.path.join(here, "..", "build.sh")).read(), re.M).group(1)
 
 META = {
     "en": dict(
@@ -49,6 +50,7 @@ def head(lang):
         "downloadUrl": REPO + "/releases/latest",
         "codeRepository": REPO,
         "license": "https://opensource.org/licenses/MIT",
+        "softwareVersion": VERSION,
         "image": BASE + "og.png",
         "inLanguage": m["html_lang"],
     }
@@ -91,7 +93,7 @@ for lang, other in (("en", "zh"), ("zh", "en")):
     out = strip(tpl, other)
     out = unwrap(out, lang)
     out = (out.replace("{{HTML_LANG}}", m["html_lang"]).replace("{{HEAD}}", head(lang))
-              .replace("{{LANG_LINK}}", m["lang_link"]).replace("{{ROOT}}{{SELF}}", "./")
+              .replace("{{LANG_LINK}}", m["lang_link"]).replace("{{VERSION}}", VERSION).replace("{{ROOT}}{{SELF}}", "./")
               .replace("{{ROOT}}", m["root"]))
     bad = [x for x in ("{{",) if x in out] + re.findall(r'class="(?:[\w-]+ )*%s"' % other, out)
     assert not bad, (lang, bad, out[max(0, out.find(bad[0])-120):out.find(bad[0])+80] if bad else "")

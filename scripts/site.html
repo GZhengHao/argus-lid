@@ -73,6 +73,8 @@ h1 .g{color:var(--green)}
 .p-chip.two{height:40px;line-height:1.05;text-align:center}
 .p-chip.two small{display:block;font-size:9px;color:var(--faint)}
 .p-chip.sel.two small{color:rgba(48,209,88,.8)}
+.p-grid5{grid-template-columns:repeat(5,1fr)}
+.p-grid5 .p-chip{height:28px;font-size:11px}
 .p-foot{margin-top:12px;display:flex;gap:6px}
 .p-btn{font-size:11px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);color:var(--text)}
 .p-btn.r{margin-left:auto}
@@ -133,6 +135,8 @@ details code{font-size:13px;background:var(--bg2);border:1px solid var(--line);b
 footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--faint);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 footer .sp{flex:1}
+footer a:hover{color:var(--text)}
+footer .lang{padding:2px 10px}
 
 @media (max-width:860px){
   .hero{padding:56px 0 40px}
@@ -161,7 +165,7 @@ footer .sp{flex:1}
 <header class="hero">
   <div class="wrap">
     <div>
-      <div class="tag"><i></i><span class="en">Free · open source · macOS 14+</span><span class="zh">免费 · 开源 · macOS 14+</span></div>
+      <div class="tag"><i></i><span class="en">Free · open source · macOS 14+ · English &amp; 中文</span><span class="zh">免费 · 开源 · macOS 14+ · 中英文界面</span></div>
       <h1 class="en">Close the lid.<br>Screen goes dark.<br><span class="g">Your Mac keeps working.</span></h1>
       <h1 class="zh">合上盖子，<br>屏幕熄灭，<br><span class="g">Mac 继续干活。</span></h1>
       <p class="lead en">A tiny menu bar app that keeps your MacBook running with the lid closed, on battery, with no external display, while making sure every screen is actually off. Plus one-tap resolution and display arrangement for working on the move.</p>
@@ -170,7 +174,7 @@ footer .sp{flex:1}
       <div class="ctas">
         <a class="btn" href="https://github.com/GZhengHao/argus-lid/releases/latest"><span class="en">Download DMG</span><span class="zh">下载 DMG</span></a>
         <a class="btn" href="https://github.com/GZhengHao/argus-lid"><span class="en">Star on GitHub</span><span class="zh">GitHub 上点个 Star</span></a>
-        <span class="meta"><span class="en">Apple Silicon & Intel · ~1.5 MB</span><span class="zh">Apple 芯片和 Intel · 约 1.5 MB</span></span>
+        <span class="meta"><a href="https://github.com/GZhengHao/argus-lid/releases/latest" class="mono" style="color:var(--green)">v{{VERSION}}</a> · <span class="en">Apple Silicon &amp; Intel · ~1.5 MB</span><span class="zh">Apple 芯片和 Intel · 约 1.5 MB</span></span>
       </div>
     </div>
 
@@ -196,6 +200,10 @@ footer .sp{flex:1}
         <div class="p-grid">
           <div class="p-chip two">1024<small>×666</small></div><div class="p-chip two">1280<small>×832</small></div>
           <div class="p-chip two sel">1470<small>×956</small></div><div class="p-chip two">1710<small>×1112</small></div>
+        </div>
+        <div class="p-title"><span class="en" style="margin:0">External · DELL U2720Q</span><span class="zh" style="margin:0">外接 · DELL U2720Q</span></div>
+        <div class="p-grid p-grid5">
+          <div class="p-chip sel"><span class="en">Left</span><span class="zh">左侧</span></div><div class="p-chip"><span class="en">Above</span><span class="zh">上方</span></div><div class="p-chip"><span class="en">Right</span><span class="zh">右侧</span></div><div class="p-chip"><span class="en">Mirror</span><span class="zh">镜像</span></div><div class="p-chip"><span class="en">Main</span><span class="zh">主屏</span></div>
         </div>
         <div class="p-foot"><span class="p-btn"><span class="en">Lock</span><span class="zh">锁屏</span></span><span class="p-btn"><span class="en">Screen Off</span><span class="zh">熄屏</span></span><span class="p-btn r">⚙</span><span class="p-btn">⏻</span></div>
       </div>
@@ -338,8 +346,10 @@ footer .sp{flex:1}
   <div class="wrap">
     <span>ArgusLid · MIT License</span><span class="sp"></span>
     <a href="https://github.com/GZhengHao/argus-lid">GitHub</a>
-    <a href="https://github.com/GZhengHao/argus-lid/releases">Releases</a>
-    <a href="https://github.com/GZhengHao/argus-lid/issues"><span class="en">Feedback</span><span class="zh">反馈</span></a>
+    <a href="https://github.com/GZhengHao/argus-lid/releases"><span class="en">Changelog</span><span class="zh">更新日志</span></a>
+    <a href="https://github.com/GZhengHao/argus-lid/blob/main/install.sh"><span class="en">Install script</span><span class="zh">安装脚本</span></a>
+    <a href="https://github.com/GZhengHao/argus-lid/issues"><span class="en">Feedback</span><span class="zh">反馈问题</span></a>
+    {{LANG_LINK}}
   </div>
 </footer>
 
